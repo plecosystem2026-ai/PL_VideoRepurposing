@@ -1,0 +1,1039 @@
+<title>PhoneLab RedNote Repurposing Playbook</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Noto+Sans+SC:wght@500;700;900&display=swap">
+<style>
+/* Layout: sticky chapter nav + one chapter shown at a time (hash routed); each chapter = gradient banner + content grid. Colour = one hue per pipeline stage. */
+:root{
+  --bg:#f5f3fa; --surface:#ffffff; --surface2:#efecf7; --ink:#191523; --muted:#5b5570; --line:#ddd8ea;
+  --red:#e3122a; --xhs:#ff2442; --amber:#e48a00; --teal:#0b9c9a; --violet:#7136e0; --blue:#2360e0; --green:#13994a; --pink:#d42a86;
+  --red-t:#fde7ea; --amber-t:#fff1d9; --teal-t:#dcf5f4; --violet-t:#ede5ff; --blue-t:#e2ebff; --green-t:#dff5e7; --pink-t:#fbe3f0;
+  --shadow:0 1px 2px rgba(30,20,60,.06),0 8px 24px -8px rgba(40,20,90,.18);
+  --f-display:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;
+  --f-body:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+  --f-zh:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#110e18; --surface:#1b1725; --surface2:#241f31; --ink:#f1edf9; --muted:#aaa2c0; --line:#352e46;
+  --red:#ff4d5e; --xhs:#ff4d64; --amber:#ffb23e; --teal:#3fd3cf; --violet:#a782ff; --blue:#6f9bff; --green:#4fd384; --pink:#ff6fb5;
+  --red-t:#3a1519; --amber-t:#3a2a0e; --teal-t:#0f3331; --violet-t:#2a1d4d; --blue-t:#16264a; --green-t:#123222; --pink-t:#3c1529;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 28px -10px rgba(0,0,0,.7); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#110e18; --surface:#1b1725; --surface2:#241f31; --ink:#f1edf9; --muted:#aaa2c0; --line:#352e46;
+  --red:#ff4d5e; --xhs:#ff4d64; --amber:#ffb23e; --teal:#3fd3cf; --violet:#a782ff; --blue:#6f9bff; --green:#4fd384; --pink:#ff6fb5;
+  --red-t:#3a1519; --amber-t:#3a2a0e; --teal-t:#0f3331; --violet-t:#2a1d4d; --blue-t:#16264a; --green-t:#123222; --pink-t:#3c1529;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 28px -10px rgba(0,0,0,.7); color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15.5px;line-height:1.6}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3,h4{font-family:var(--f-display);line-height:1.15;text-wrap:balance;margin:0}
+h2{font-size:clamp(1.5rem,3vw,2.1rem);font-weight:800}
+h3{font-size:1.22rem;font-weight:700}
+h4{font-size:1.02rem;font-weight:700}
+p{margin:0}
+.zh{font-family:var(--f-zh)}
+.mono{font-family:var(--f-mono);font-size:.86em}
+.muted{color:var(--muted)}
+.eyebrow{font-family:var(--f-mono);font-size:.74rem;letter-spacing:.12em;text-transform:uppercase;font-weight:600}
+a{color:var(--blue)}
+:focus-visible{outline:3px solid var(--violet);outline-offset:2px;border-radius:6px}
+
+/* top nav */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:14px;padding-block:10px}
+.brand{display:flex;align-items:center;gap:8px;font-family:var(--f-display);font-weight:800;white-space:nowrap}
+.brand .dot{width:26px;height:26px;border-radius:8px;background:linear-gradient(135deg,var(--red),var(--xhs) 55%,var(--amber));display:grid;place-items:center;color:#fff;font-size:.8rem}
+.nav{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;flex:1;min-width:0}
+.nav::-webkit-scrollbar{display:none}
+.nav a{flex:none;text-decoration:none;color:var(--muted);font-weight:600;font-size:.84rem;padding:7px 11px;border-radius:999px;border:1px solid transparent;white-space:nowrap}
+.nav a:hover{color:var(--ink);background:var(--surface2)}
+.nav a[aria-current="page"]{color:#fff;background:var(--c,var(--violet));box-shadow:var(--shadow)}
+.nav a .n{font-family:var(--f-mono);opacity:.7;margin-right:4px}
+
+/* chapter banner */
+.chapter{padding-block:0 64px}
+.banner{position:relative;overflow:hidden;border-radius:0 0 28px 28px;color:#fff;padding-block:42px 38px;margin-bottom:34px;
+  background:radial-gradient(120% 140% at 0% 0%,var(--c1),transparent 60%),radial-gradient(120% 140% at 100% 100%,var(--c2),transparent 55%),linear-gradient(120deg,var(--c1),var(--c2))}
+.banner::after{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.18) 1px,transparent 1px);background-size:18px 18px;mask-image:linear-gradient(90deg,transparent,#000 70%);pointer-events:none}
+.banner .wrap{position:relative;z-index:1;display:grid;gap:10px}
+.banner h2{font-size:clamp(1.8rem,4.4vw,3rem);color:#fff}
+.banner p{max-width:70ch;font-size:1.05rem;opacity:.95}
+.banner .eyebrow{opacity:.9}
+.chap-no{font-family:var(--f-display);font-weight:800;font-size:clamp(3rem,9vw,6rem);position:absolute;right:max(16px,env(safe-area-inset-right,0px));top:8px;opacity:.18;line-height:1;z-index:0}
+
+.stack{display:grid;gap:28px}
+.section{display:grid;gap:16px}
+.section > .head{display:grid;gap:6px}
+.lede{font-size:1.06rem;max-width:72ch}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+.grid > *{min-width:0}
+
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:var(--shadow);display:grid;gap:10px;align-content:start}
+.card.tint{background:var(--t);border-color:color-mix(in srgb,var(--k) 30%,transparent)}
+.card .tag{justify-self:start}
+.tag{display:inline-flex;align-items:center;gap:6px;font-family:var(--f-mono);font-size:.72rem;font-weight:600;letter-spacing:.04em;padding:3px 9px;border-radius:999px;background:var(--t,var(--surface2));color:var(--k,var(--ink));border:1px solid color-mix(in srgb,var(--k,var(--line)) 35%,transparent)}
+.k-red{--k:var(--red);--t:var(--red-t)} .k-amber{--k:var(--amber);--t:var(--amber-t)} .k-teal{--k:var(--teal);--t:var(--teal-t)}
+.k-violet{--k:var(--violet);--t:var(--violet-t)} .k-blue{--k:var(--blue);--t:var(--blue-t)} .k-green{--k:var(--green);--t:var(--green-t)} .k-pink{--k:var(--pink);--t:var(--pink-t)}
+.kc{color:var(--k)}
+ul.clean{margin:0;padding-left:1.1em;display:grid;gap:5px}
+ul.clean li::marker{color:var(--k,var(--violet))}
+ol.steps{margin:0;padding-left:1.3em;display:grid;gap:6px}
+ol.steps li::marker{font-family:var(--f-mono);font-weight:600;color:var(--k,var(--violet))}
+
+/* stats */
+.stat{display:grid;gap:2px}
+.stat .v{font-family:var(--f-display);font-weight:800;font-size:2rem;line-height:1.05;color:var(--k);font-variant-numeric:tabular-nums}
+.stat .l{font-size:.86rem;color:var(--muted)}
+
+/* callouts */
+.callout{border-radius:16px;padding:16px 18px;display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:start;background:var(--t);border:1px solid color-mix(in srgb,var(--k) 35%,transparent)}
+.callout .ic{width:32px;height:32px;border-radius:10px;background:var(--k);color:#fff;display:grid;place-items:center;font-weight:800;font-family:var(--f-display)}
+.callout > div{min-width:0;display:grid;gap:4px}
+
+/* figures */
+figure{margin:0;display:grid;gap:8px}
+figcaption{font-size:.84rem;color:var(--muted)}
+.phone{position:relative;border-radius:22px;overflow:hidden;background:#000;box-shadow:0 0 0 6px var(--ink),var(--shadow);aspect-ratio:9/16;max-width:100%}
+.phone img{width:100%;height:100%;object-fit:cover;display:block}
+.box{position:absolute;border:3px solid var(--k);border-radius:6px;background:color-mix(in srgb,var(--k) 14%,transparent)}
+.box b{position:absolute;left:-3px;top:-24px;background:var(--k);color:#fff;font-family:var(--f-mono);font-size:.66rem;padding:2px 6px;border-radius:5px 5px 5px 0;white-space:nowrap}
+.box.below b{top:auto;bottom:-24px;border-radius:0 5px 5px 5px}
+.seq{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:start}
+.seq figure{position:relative}
+.seq .phone{box-shadow:0 0 0 4px var(--ink),var(--shadow);border-radius:16px}
+.seq .num{position:absolute;top:-10px;left:-6px;z-index:2;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--k);color:#fff;font-weight:800;font-family:var(--f-display);box-shadow:var(--shadow)}
+@media (max-width:720px){.seq{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.pair{display:grid;grid-template-columns:1fr auto 1fr;gap:14px;align-items:center}
+.pair .arrow{font-family:var(--f-display);font-size:2rem;color:var(--xhs);font-weight:800}
+@media (max-width:560px){.pair{grid-template-columns:1fr 1fr}.pair .arrow{display:none}}
+
+/* tables */
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:16px;background:var(--surface);box-shadow:var(--shadow)}
+table{border-collapse:collapse;width:100%;min-width:640px;font-size:.9rem}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--f-mono);font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--surface2);position:sticky;top:0}
+tr:last-child td{border-bottom:0}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;font-family:var(--f-mono);font-size:.84rem;white-space:nowrap}
+tr.hl td{background:color-mix(in srgb,var(--green) 10%,transparent)}
+.pill{display:inline-block;font-size:.72rem;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--t);color:var(--k);white-space:nowrap}
+
+/* pipeline */
+.pipe{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,128px),1fr));gap:10px;counter-reset:st}
+.pipe .st{position:relative;border-radius:14px;padding:12px 12px 14px;background:linear-gradient(160deg,var(--t),var(--surface));border:1px solid color-mix(in srgb,var(--k) 40%,transparent);display:grid;gap:4px;box-shadow:var(--shadow)}
+.pipe .st .no{font-family:var(--f-mono);font-size:.7rem;font-weight:600;color:var(--k)}
+.pipe .st .nm{font-family:var(--f-display);font-weight:700;font-size:.98rem;line-height:1.2}
+.pipe .st .sb{font-size:.76rem;color:var(--muted);line-height:1.35}
+.pipe .st.human{border-style:dashed;border-width:2px}
+.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:.82rem;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:14px;height:14px;border-radius:4px;border:2px solid var(--muted);display:inline-block}
+.legend i.d{border-style:dashed}
+
+/* stage detail */
+.stage{display:grid;grid-template-columns:72px 1fr;gap:0;border-radius:20px;overflow:hidden;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow)}
+.stage .rail{background:linear-gradient(180deg,var(--k),color-mix(in srgb,var(--k) 55%,#000));color:#fff;display:grid;align-content:start;justify-items:center;gap:6px;padding:18px 6px}
+.stage .rail .big{font-family:var(--f-display);font-weight:800;font-size:1.9rem;line-height:1}
+.stage .rail .ttl{writing-mode:vertical-rl;transform:rotate(180deg);font-family:var(--f-mono);font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;opacity:.9}
+.stage .body{padding:18px 20px;display:grid;gap:14px;min-width:0}
+@media (max-width:560px){.stage{grid-template-columns:44px 1fr}.stage .rail .big{font-size:1.2rem}.stage .body{padding:14px}}
+.io{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px}
+.io > div{background:var(--surface2);border-radius:12px;padding:10px 12px;display:grid;gap:4px;min-width:0}
+.io .eyebrow{color:var(--k)}
+.io p,.io li{font-size:.88rem}
+.gate{border-left:4px solid var(--green);background:var(--green-t);padding:10px 12px;border-radius:0 12px 12px 0;font-size:.9rem}
+.gate b{color:var(--green)}
+pre.code{margin:0;background:#15121e;color:#e9e4f7;border-radius:14px;padding:14px 16px;overflow-x:auto;font-family:var(--f-mono);font-size:.78rem;line-height:1.55}
+pre.code .c{color:#8f86ab} pre.code .s{color:#ffc46b} pre.code .k{color:#7fdcff}
+
+/* swimlane */
+.lanes{display:grid;gap:10px}
+.lane{display:grid;grid-template-columns:150px 1fr;gap:10px;align-items:stretch}
+.lane .who{border-radius:12px;padding:10px 12px;background:var(--k);color:#fff;font-weight:700;font-family:var(--f-display);display:grid;align-content:center;gap:2px}
+.lane .who small{font-family:var(--f-body);font-weight:500;opacity:.85;font-size:.75rem}
+.lane .acts{display:flex;flex-wrap:wrap;gap:8px;align-content:center;background:var(--t);border-radius:12px;padding:10px}
+.lane .acts span{background:var(--surface);border:1px solid color-mix(in srgb,var(--k) 35%,transparent);border-radius:10px;padding:6px 10px;font-size:.84rem}
+@media (max-width:620px){.lane{grid-template-columns:1fr}}
+
+/* checklist */
+.check{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.check li{display:grid;grid-template-columns:22px 1fr;gap:10px;align-items:start;font-size:.92rem}
+.check li::before{content:"";width:18px;height:18px;margin-top:2px;border-radius:5px;border:2px solid var(--k,var(--green));background:var(--surface)}
+
+/* status flow */
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.flow .s{padding:7px 12px;border-radius:999px;font-family:var(--f-mono);font-size:.76rem;font-weight:600;background:var(--t);color:var(--k);border:1px solid color-mix(in srgb,var(--k) 40%,transparent)}
+.flow .to{color:var(--muted)}
+
+/* calculator */
+.calc{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:18px}
+@media (max-width:860px){.calc{grid-template-columns:1fr}}
+.ctl{display:grid;gap:12px}
+.ctl label{display:grid;gap:4px;font-size:.84rem;font-weight:600}
+.ctl input[type=range]{width:100%;accent-color:var(--violet)}
+.ctl .row{display:flex;justify-content:space-between;gap:8px}
+.ctl .row output{font-family:var(--f-mono);color:var(--violet)}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.seg button{font:inherit;font-size:.84rem;font-weight:700;padding:9px 6px;border-radius:10px;border:1px solid var(--line);background:var(--surface2);color:var(--ink);cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--k);color:#fff;border-color:transparent;box-shadow:var(--shadow)}
+.ctl input[type=number]{font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);width:100%}
+.out{display:grid;gap:14px}
+.bars{display:grid;gap:8px}
+.bar{display:grid;grid-template-columns:120px 1fr 92px;gap:10px;align-items:center;font-size:.84rem}
+.bar .tr{height:14px;border-radius:7px;background:var(--surface2);overflow:hidden}
+.bar .fl{height:100%;border-radius:7px;background:var(--k);transition:width .3s}
+.bar .vv{text-align:right;font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+@media (max-width:480px){.bar{grid-template-columns:90px 1fr 76px}}
+
+/* timeline */
+.tl{display:grid;gap:0}
+.tl .ph{display:grid;grid-template-columns:120px 28px 1fr;gap:12px}
+.tl .ph > *{min-width:0}
+.tl .wk{font-family:var(--f-mono);font-size:.8rem;color:var(--muted);padding-top:16px;text-align:right}
+.tl .ln{position:relative;display:grid;justify-items:center}
+.tl .ln::before{content:"";position:absolute;top:0;bottom:0;width:3px;background:var(--line)}
+.tl .ln i{position:relative;margin-top:16px;width:18px;height:18px;border-radius:50%;background:var(--k);box-shadow:0 0 0 4px var(--t)}
+.tl .cd{margin-block:8px}
+@media (max-width:560px){.tl .ph{grid-template-columns:22px 1fr}.tl .wk{display:none}}
+
+.pager{display:flex;justify-content:space-between;gap:12px;margin-block:0 48px;flex-wrap:wrap}
+.pager a{text-decoration:none;font-weight:700;padding:12px 16px;border-radius:14px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow);color:var(--ink);display:grid;gap:2px}
+.pager a small{font-family:var(--f-mono);font-size:.7rem;color:var(--muted);font-weight:500}
+.pager a:hover{border-color:var(--violet)}
+.chapter[hidden]{display:none!important}
+.mock-xhs{border-radius:22px;overflow:hidden;border:1px solid var(--line);background:var(--surface);box-shadow:var(--shadow);max-width:360px;width:100%}
+.mock-xhs .cover{position:relative;aspect-ratio:3/4;overflow:hidden;background:#000}
+.mock-xhs .cover img{width:100%;height:100%;object-fit:cover;object-position:50% 30%}
+.mock-xhs .cover .ttl{position:absolute;left:12px;right:12px;bottom:14px;font-family:var(--f-zh);font-weight:900;font-size:1.55rem;line-height:1.25;color:#fff;text-shadow:0 2px 0 #000,0 0 12px rgba(0,0,0,.6)}
+.mock-xhs .cover .ttl em{font-style:normal;background:var(--xhs);padding:0 6px;border-radius:4px}
+.mock-xhs .meta{padding:12px 14px;display:grid;gap:6px;font-family:var(--f-zh);font-size:.9rem}
+.mock-xhs .meta .h{font-weight:700}
+.mock-xhs .meta .tags{color:var(--blue)}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+
+<header class="top">
+  <div class="wrap">
+    <div class="brand"><span class="dot">PL</span><span>RedNote Playbook</span></div>
+    <nav class="nav" id="nav" aria-label="Chapters"></nav>
+  </div>
+</header>
+
+<main id="main">
+
+<!-- ============ 01 OVERVIEW ============ -->
+<section class="chapter" id="overview" data-title="Overview" data-c="var(--xhs)" style="--c1:#e3122a;--c2:#7136e0">
+  <div class="banner"><div class="wrap">
+    <span class="chap-no">01</span>
+    <span class="eyebrow">PhoneLab × Xiaohongshu (RedNote) · Project review · 24 Nov 2026</span>
+    <h2>Turning 2 years of Malay TikTok reels into native Malaysian-Mandarin RedNote posts</h2>
+    <p>A full review of the project: what the source assets look like, the most cost- and time-efficient way to convert them, how to run it as an automated production line, which tools and skills to use, and what each video will cost on each platform.</p>
+  </div></div>
+  <div class="wrap stack">
+
+    <div class="section">
+      <div class="head"><span class="eyebrow kc k-red">The brief, as understood</span><h3>What we are actually converting</h3></div>
+      <div class="grid g3">
+        <div class="card tint k-blue"><span class="tag">Input</span><h4>Malay talking-head reels</h4><p>PhoneLab TikTok reels produced by an external video team since Dec 2024. 9:16, about 30–90 s each, presenter speaking Bahasa Melayu, heavy burned-in edited text and stickers, PhoneLab logo top-left. New reels keep arriving.</p></div>
+        <div class="card tint k-amber"><span class="tag">Transform</span><h4>Language + on-screen text</h4><p>Speech becomes <b>Malaysian Mandarin</b> (local tone and terms, not mainland broadcast Mandarin), ideally in the presenter's own cloned voice. Every burned-in caption, title card and question card becomes <b>Simplified Chinese</b> in the same PhoneLab style.</p></div>
+        <div class="card tint k-pink"><span class="tag">Output</span><h4>Postable RedNote notes</h4><p>A finished vertical video plus a 3:4 cover, a ≤20-character Chinese title, body copy, hashtags and the AI-content declaration, ready to publish on PhoneLab's Xiaohongshu account.</p></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="head"><span class="eyebrow kc k-violet">Recommendation in one view</span><h3>A modular AI pipeline with two human checkpoints</h3>
+      <p class="lede muted">Build our own pipeline from best-value engines per step instead of buying one all-in-one app. The pipeline runs unattended from a Google Drive folder. A Mandarin-speaking reviewer approves the script and the final cut, and a person posts to RedNote.</p></div>
+      <div class="pipe">
+        <div class="st k-blue"><span class="no">S1</span><span class="nm">Ingest</span><span class="sb">Drive watch, dedupe, ID</span></div>
+        <div class="st k-violet"><span class="no">S2</span><span class="nm">Analyse</span><span class="sb">Shots, faces, text layers</span></div>
+        <div class="st k-violet"><span class="no">S3</span><span class="nm">Transcribe</span><span class="sb">Malay ASR + timings</span></div>
+        <div class="st k-amber"><span class="no">S4</span><span class="nm">Localise</span><span class="sb">MY-Mandarin script + captions</span></div>
+        <div class="st k-green human"><span class="no">G1</span><span class="nm">Script review</span><span class="sb">Human, 5–8 min</span></div>
+        <div class="st k-teal"><span class="no">S5</span><span class="nm">Voice</span><span class="sb">Cloned Mandarin dub</span></div>
+        <div class="st k-teal"><span class="no">S6</span><span class="nm">Lip-sync</span><span class="sb">Face shots only</span></div>
+        <div class="st k-red"><span class="no">S7</span><span class="nm">Clean plate</span><span class="sb">Remove burned-in text</span></div>
+        <div class="st k-red"><span class="no">S8</span><span class="nm">Re-caption</span><span class="sb">Chinese templates</span></div>
+        <div class="st k-pink"><span class="no">S9</span><span class="nm">Package</span><span class="sb">Cover, title, tags</span></div>
+        <div class="st k-green human"><span class="no">G2</span><span class="nm">Final QA</span><span class="sb">Human, 5–10 min</span></div>
+        <div class="st k-pink human"><span class="no">S10</span><span class="nm">Publish</span><span class="sb">Creator Centre</span></div>
+      </div>
+      <div class="legend"><span><i></i>Automated</span><span><i class="d"></i>Human step</span></div>
+    </div>
+
+    <div class="grid g4">
+      <div class="card"><div class="stat k-green"><span class="v">RM 3–7</span><span class="l">AI cost per 60 s reel, recommended "Standard" tier</span></div></div>
+      <div class="card"><div class="stat k-blue"><span class="v">~15 min</span><span class="l">Human time per reel (review + QA + post), down from 2–4 h manual</span></div></div>
+      <div class="card"><div class="stat k-violet"><span class="v">10–25 min</span><span class="l">Machine time per reel, unattended, runs in parallel</span></div></div>
+      <div class="card"><div class="stat k-amber"><span class="v">~4 weeks</span><span class="l">From pilot to clearing the whole backlog</span></div></div>
+    </div>
+
+    <div class="callout k-red"><span class="ic">!</span><div><h4>The single biggest cost lever: ask the video team for clean masters</h4><p>Every caption is burned into the pixels. If the video team can hand over <b>text-free exports or the CapCut/Premiere project files</b>, stage S7 (text removal) disappears. That is the stage with the most visual risk and a large share of the GPU time. Request this before anything else. The pipeline still works without it, just with more cost and QA.</p></div></div>
+
+    <div class="section">
+      <div class="head"><span class="eyebrow kc k-blue">How to read this report</span><h3>Chapters</h3></div>
+      <div class="grid g4" id="toc"></div>
+    </div>
+
+    <div class="callout k-amber"><span class="ic">i</span><div><h4>Status of the Drive review</h4><p>The shared folder <span class="mono">PL_VideoRepurposing/Frames</span> currently holds 29 still frames; the MP4 reels are still uploading. This report is built from the frames you sent plus those stills. The figures marked "assumed" (backlog size, average length, share of face-on shots) get replaced with measured values once the auto-audit in Chapter 02 runs on the full upload.</p></div></div>
+  </div>
+</section>
+
+<!-- ============ 02 AUDIT ============ -->
+<section class="chapter" id="audit" data-title="Asset audit" data-c="var(--blue)" style="--c1:#2360e0;--c2:#0b9c9a" hidden>
+  <div class="banner"><div class="wrap">
+    <span class="chap-no">02</span>
+    <span class="eyebrow">Chapter 02 · What is inside a PhoneLab reel</span>
+    <h2>Anatomy of the source video</h2>
+    <p>Before choosing tools we take apart a real reel, layer by layer. Every layer type found here becomes either a pipeline rule or a caption template.</p>
+  </div></div>
+  <div class="wrap stack">
+
+    <div class="section">
+      <div class="head"><span class="eyebrow kc k-blue">Layer map · sample reel "Top 3 common phone issues"</span><h3>Five visual layers sit on top of the camera footage</h3></div>
+      <div class="grid g2" style="align-items:start">
+        <figure>
+          <div class="phone" style="max-width:380px">
+            <img src="{{IMG:f1_before}}" alt="Title card frame with layer boxes">
+            <div class="box k-blue" style="left:3%;top:2.5%;width:44%;height:5.5%"><b>L1 · Logo bug</b></div>
+            <div class="box k-red" style="left:9%;top:46.5%;width:82%;height:20.5%"><b>L2 · Title card</b></div>
+            <div class="box k-amber below" style="left:80%;top:61.5%;width:18.5%;height:10%"><b>L5 · Sticker</b></div>
+            <div class="box k-teal below" style="left:30%;top:12%;width:40%;height:24%"><b>Face zone</b></div>
+          </div>
+          <figcaption>Frame 1 (master export, 1125×2000). The title card is an opaque box, so it can be <b>rebuilt</b> rather than inpainted.</figcaption>
+        </figure>
+        <div class="grid" style="gap:12px">
+          <div class="card tint k-blue"><span class="tag">L1 · Logo bug</span><p>"PhoneLab™" wordmark, fixed top-left, on every frame. <b>Keep as is.</b> It is the brand anchor and contains no Malay.</p></div>
+          <div class="card tint k-red"><span class="tag">L2 · Title card</span><p>Black slanted box, red accent bars, heavy white sans text with shadow (e.g. "TOP 3 COMMON PHONE ISSUES"). Opens the reel, 2–3 s. <b>Rebuild</b> from a Chinese template. No inpainting needed because the box is opaque.</p></div>
+          <div class="card tint k-violet"><span class="tag">L3 · Typewriter question card</span><p>White bold text typed letter by letter with a block cursor (▌), mid-screen, over wall and shirt. Usually the interviewer's question. <b>Inpaint and re-type</b> in Chinese with the same cursor animation.</p></div>
+          <div class="card tint k-amber"><span class="tag">L4 · Word-pop subtitles</span><p>Huge white caps, 2–3 words at a time, lower third over shirt and hands ("USUALLY THE FIRST"). Runs the whole reel. <b>Inpaint and re-caption</b> from the Mandarin transcript in 4–8 character chunks.</p></div>
+          <div class="card tint k-pink"><span class="tag">L5 · Emoji / stickers</span><p>Hammer-and-wrench sticker, plus others in other reels. <b>Keep</b> unless it overlaps re-captioned text, then re-place it.</p></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="head"><span class="eyebrow kc k-violet">Timeline of the sample</span><h3>How the layers appear over time</h3></div>
+      <div class="seq">
+        <figure class="k-red"><span class="num">1</span><div class="phone"><img src="{{IMG:f1_before}}" alt=""></div><figcaption><b>0–3 s</b> · Title card hook (L2)</figcaption></figure>
+        <figure class="k-violet"><span class="num">2</span><div class="phone"><img src="{{IMG:f3_type}}" alt=""></div><figcaption><b>3–5 s</b> · Question types in (L3, partial)</figcaption></figure>
+        <figure class="k-violet"><span class="num">3</span><div class="phone"><img src="{{IMG:f4_before}}" alt=""></div><figcaption><b>5–7 s</b> · Question complete, cursor blinking</figcaption></figure>
+        <figure class="k-amber"><span class="num">4</span><div class="phone"><img src="{{IMG:f5_before}}" alt=""></div><figcaption><b>7 s →</b> · Answer with word-pop subs (L4)</figcaption></figure>
+      </div>
+      <div class="callout k-blue"><span class="ic">→</span><div><p><b>Interesting detail:</b> the on-screen text is in <b>English</b> while the speech is <b>Malay</b>. So the pipeline must translate two separate sources: the Malay audio (from ASR) and the English on-screen text (from OCR). The question card text also does not always match the spoken words word for word. Timings above are estimated from the stills.</p></div></div>
+    </div>
+
+    <div class="section">
+      <div class="head"><span class="eyebrow kc k-teal">Shot types to expect across the library</span><h3>Mixed-shot reels are routed shot by shot</h3>
+      <p class="lede muted">The sample is a single seated interview shot, but other reels will mix in B-roll, repair close-ups, screen recordings and second speakers. Each shot type gets a different treatment, and that is where most of the cost saving comes from: lip-sync, the expensive step, only runs where a face is visibly talking.</p></div>
+      <div class="tbl"><table>
+        <thead><tr><th>Shot type</th><th>How it is detected</th><th>Audio</th><th>Lip-sync</th><th>Text treatment</th><th>Cost weight</th></tr></thead>
+        <tbody>
+          <tr><td><span class="pill k-teal">A · Talking head, frontal</span></td><td>Face detector: face ≥ 8% of frame, mouth visible, speech active</td><td>Mandarin dub</td><td><b>Yes</b></td><td>Inpaint and re-caption</td><td><span class="pill k-red">High</span></td></tr>
+          <tr><td><span class="pill k-teal">B · Talking head, small / side / masked</span></td><td>Face &lt; 8% of frame, profile, or hands over mouth</td><td>Mandarin dub</td><td>No (artifacts outweigh benefit)</td><td>Inpaint and re-caption</td><td><span class="pill k-amber">Medium</span></td></tr>
+          <tr><td><span class="pill k-blue">C · B-roll / repair close-up</span></td><td>No face, or face but no speech activity</td><td>Voice-over continues (time-stretch ±8%)</td><td>Not needed</td><td>Inpaint and re-caption</td><td><span class="pill k-green">Low</span></td></tr>
+          <tr><td><span class="pill k-violet">D · Phone screen recording</span></td><td>High UI-text density, flat colour regions</td><td>Voice-over</td><td>No</td><td>Keep device UI text; add a Chinese label if key</td><td><span class="pill k-green">Low</span></td></tr>
+          <tr><td><span class="pill k-red">E · Full-screen text / intro / outro</span></td><td>OCR covers &gt;30% of frame, or matches a known template</td><td>Music / SFX unchanged</td><td>No</td><td><b>Rebuild</b> from template (no inpaint)</td><td><span class="pill k-green">Low</span></td></tr>
+          <tr><td><span class="pill k-pink">F · Second speaker (customer / staff)</span></td><td>Speaker diarisation reports a 2nd voice</td><td>Own voice clone, or keep original + Chinese subtitles</td><td>Only if frontal</td><td>Inpaint and re-caption</td><td><span class="pill k-amber">Medium</span></td></tr>
+        </tbody>
+      </table></div>
+    </div>
+
+    <div class="section">
+      <div class="head"><span class="eyebrow kc k-red">Source quality check</span><h3>Always work from masters, never from TikTok downloads</h3></div>
+      <div class="grid g2">
+        <div class="pair">
+          <figure><img src="{{IMG:crop_master}}" alt="Master crop" style="border-radius:12px;width:100%"><figcaption><span class="pill k-green">Master</span> 1125×2000, sharp skin and eyewear edges</figcaption></figure>
+          <span class="arrow">vs</span>
+          <figure><img src="{{IMG:crop_tiktok}}" alt="TikTok crop" style="border-radius:12px;width:100%"><figcaption><span class="pill k-red">TikTok re-download</span> 1080×1920, smeared detail and compression blocks</figcaption></figure>
+        </div>
+        <div class="card tint k-red"><h4>Why this matters</h4><ul class="clean"><li>Lip-sync and inpainting models amplify compression artifacts. Starting soft ends softer.</li><li>RedNote re-compresses again on upload. Three generations of loss show up as visible mush around the mouth and text.</li><li>Pipeline rule: the ingest step rejects files under 8 Mbps or with a TikTok watermark, and flags them "request master".</li></ul></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="head"><span class="eyebrow kc k-green">Automated audit (runs as soon as the upload finishes)</span><h3>What the audit script will measure on every reel</h3></div>
+      <div class="tbl"><table>
+        <thead><tr><th>Field</th><th>Method</th><th>Used for</th></tr></thead>
+        <tbody>
+          <tr><td>Duration, resolution, bitrate, fps</td><td>ffprobe</td><td>Cost forecast; master vs re-download check</td></tr>
+          <tr><td>Shot list with in/out timecodes</td><td>PySceneDetect (content detector)</td><td>Per-shot routing</td></tr>
+          <tr><td>Face coverage % per shot</td><td>MediaPipe / InsightFace face detection</td><td>Lip-sync seconds (the main cost driver)</td></tr>
+          <tr><td>Text layers + boxes + timing</td><td>PaddleOCR every 3rd frame, tracked</td><td>Inpaint masks + Chinese caption timing</td></tr>
+          <tr><td>Speakers + speech segments</td><td>ASR with diarisation</td><td>Voice-clone count, shot type F</td></tr>
+          <tr><td>Template match</td><td>Vision model classifies each text layer as L1–L5</td><td>Which Chinese template to use</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 03 STRATEGY ============ -->
+<section class="chapter" id="strategy" data-title="Best solution" data-c="var(--violet)" style="--c1:#7136e0;--c2:#d42a86" hidden>
+  <div class="banner"><div class="wrap">
+    <span class="chap-no">03</span>
+    <span class="eyebrow">Chapter 03 · Options compared</span>
+    <h2>The most cost- and time-efficient way to execute</h2>
+    <p>Three ways to do this job, compared on cost, time, quality and how well each scales to a growing library. Then the tiering that lets one pipeline serve both the backlog and new flagship reels.</p>
+  </div></div>
+  <div class="wrap stack">
+
+    <div class="grid g3">
+      <div class="card tint k-amber"><span class="tag">Option A</span><h3>Human editor + translator</h3><p>Freelance Chinese editor rebuilds each reel in CapCut, reads a translated script or hires a Mandarin voice talent.</p>
+        <ul class="clean"><li><b>Cost:</b> ~RM 120–300 per reel (estimate, Malaysian freelance rates)</li><li><b>Time:</b> 2–4 h per reel, ~3 reels/day per editor</li><li><b>Quality:</b> high, but a different voice from the presenter and no lip-sync</li><li><b>Scale:</b> linear. More reels means more people.</li></ul></div>
+      <div class="card tint k-blue"><span class="tag">Option B</span><h3>All-in-one SaaS (HeyGen / Rask / Higgsfield)</h3><p>Upload the reel, click translate, get a dubbed and lip-synced video.</p>
+        <ul class="clean"><li><b>Cost:</b> ~US$2–12 per minute plus a monthly plan</li><li><b>Time:</b> fast for one-offs, mostly manual clicking for batches</li><li><b>Quality:</b> good lip-sync. <b>Does not remove burned-in text</b> and does not rebuild the PhoneLab caption style. Limited control over Malaysian Mandarin wording.</li><li><b>Scale:</b> plan-capped minutes, vendor lock-in</li></ul></div>
+      <div class="card tint k-green" style="box-shadow:0 0 0 3px var(--green),var(--shadow)"><span class="tag">Option C · Recommended</span><h3>Modular AI pipeline</h3><p>Our own orchestrator calls the best-value engine for each step through swappable adapters (kie.ai, fal.ai, MiniMax, ElevenLabs, Claude, self-hosted open models).</p>
+        <ul class="clean"><li><b>Cost:</b> ~RM 1–30 per reel depending on tier</li><li><b>Time:</b> ~15 min of human time; machine work runs in parallel overnight</li><li><b>Quality:</b> controlled. Glossary, branded Chinese templates, per-shot lip-sync, two review gates.</li><li><b>Scale:</b> near-flat. 10 or 200 reels is the same human effort per reel.</li></ul></div>
+    </div>
+
+    <div class="section">
+      <div class="head"><span class="eyebrow kc k-violet">Side by side</span><h3>Scorecard</h3></div>
+      <div class="tbl"><table>
+        <thead><tr><th>Criterion</th><th>A · Human</th><th>B · All-in-one SaaS</th><th>C · Modular pipeline</th></tr></thead>
+        <tbody>
+          <tr><td>Cost per 60 s reel</td><td>RM 120–300</td><td>RM 10–55 + plan</td><td><b>RM 1–30</b> (by tier)</td></tr>
+          <tr><td>Human minutes per reel</td><td>120–240</td><td>20–40 (upload, fix, recaption)</td><td><b>12–25</b></td></tr>
+          <tr><td>Removes burned-in Malay/English text</td><td>Yes (manual masking)</td><td><b>No</b></td><td>Yes (automatic, QA'd)</td></tr>
+          <tr><td>PhoneLab caption style in Chinese</td><td>Yes</td><td>Generic subtitles only</td><td>Yes (code templates)</td></tr>
+          <tr><td>Presenter's own voice</td><td>No (voice talent)</td><td>Yes</td><td>Yes (consented clone)</td></tr>
+          <tr><td>Malaysian-Mandarin wording control</td><td>Depends on translator</td><td>Low</td><td>High (glossary + style guide + review)</td></tr>
+          <tr><td>Handles mixed shots smartly</td><td>Yes</td><td>Lip-syncs everything or nothing</td><td>Per-shot routing</td></tr>
+          <tr><td>Swap to a cheaper/better engine later</td><td>n/a</td><td>No (lock-in)</td><td>Yes (adapter per step)</td></tr>
+          <tr><td>Setup effort</td><td>Hiring</td><td>Hours</td><td>~2 weeks build + pilot</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+
+    <div class="section">
+      <div class="head"><span class="eyebrow kc k-pink">One pipeline, three quality presets</span><h3>Tiering: spend money only where viewers notice it</h3></div>
+      <div class="grid g3">
+        <div class="card tint k-blue"><span class="tag">Economy</span><h4>Backlog volume and old reels</h4><ul class="clean"><li>Dub with a cloned voice, <b>no lip-sync</b></li><li>Open-source or cheap TTS (Fish Audio / CosyVoice)</li><li>Self-hosted inpainting</li><li>Use for: B-roll-heavy reels, older evergreen tips</li></ul><div class="stat k-blue"><span class="v">≈ RM 1–3</span><span class="l">AI cost per 60 s reel</span></div></div>
+        <div class="card tint k-green" style="box-shadow:0 0 0 3px var(--green),var(--shadow)"><span class="tag">Standard · default</span><h4>Most reels</h4><ul class="clean"><li>MiniMax / Fish cloned Mandarin voice</li><li>Lip-sync on face shots only, via <b>face-crop compositing</b> (cheap 480p model on a 512 px face crop, pasted back into 1080p)</li><li>Self-hosted ProPainter inpainting</li></ul><div class="stat k-green"><span class="v">≈ RM 3–7</span><span class="l">AI cost per 60 s reel</span></div></div>
+        <div class="card tint k-violet"><span class="tag">Premium</span><h4>Flagship / campaign reels</h4><ul class="clean"><li>ElevenLabs voice, Claude Opus localisation</li><li>Sync Labs lipsync-2-pro or kie.ai InfiniteTalk 720p on all face shots</li><li>Extra manual touch-up pass on text removal</li></ul><div class="stat k-violet"><span class="v">≈ RM 15–30</span><span class="l">AI cost per 60 s reel</span></div></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="head"><span class="eyebrow kc k-teal">Technique that saves the most money</span><h3>Face-crop lip-sync compositing</h3></div>
+      <div class="grid g2" style="align-items:center">
+        <div class="card" style="overflow-x:auto">
+        <svg viewBox="0 0 560 300" width="100%" role="img" aria-label="Face crop compositing diagram" style="min-width:420px">
+          <defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="var(--teal)"/></marker></defs>
+          <rect x="10" y="20" width="140" height="250" rx="14" fill="var(--surface2)" stroke="var(--line)"/>
+          <text x="80" y="290" text-anchor="middle" font-size="12" fill="var(--muted)">1080×1920 shot</text>
+          <rect x="45" y="55" width="70" height="70" rx="8" fill="var(--teal-t)" stroke="var(--teal)" stroke-width="3" stroke-dasharray="5 4"/>
+          <text x="80" y="95" text-anchor="middle" font-size="11" fill="var(--teal)" font-weight="700">face</text>
+          <path d="M120 90 C 170 90, 175 90, 208 90" stroke="var(--teal)" stroke-width="3" fill="none" marker-end="url(#ar)"/>
+          <rect x="215" y="40" width="110" height="110" rx="12" fill="var(--teal-t)" stroke="var(--teal)" stroke-width="2"/>
+          <text x="270" y="92" text-anchor="middle" font-size="12" font-weight="700" fill="var(--teal)">512 px crop</text>
+          <text x="270" y="110" text-anchor="middle" font-size="11" fill="var(--muted)">+ Mandarin audio</text>
+          <path d="M270 150 L 270 184" stroke="var(--teal)" stroke-width="3" marker-end="url(#ar)"/>
+          <rect x="200" y="190" width="140" height="46" rx="12" fill="var(--teal)"/>
+          <text x="270" y="210" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">Lip-sync model</text>
+          <text x="270" y="226" text-anchor="middle" font-size="10" fill="#fff">480p tier, ~$0.015/s</text>
+          <path d="M340 213 C 380 213, 380 110, 406 100" stroke="var(--teal)" stroke-width="3" fill="none" marker-end="url(#ar)"/>
+          <rect x="410" y="20" width="140" height="250" rx="14" fill="var(--surface2)" stroke="var(--green)" stroke-width="2"/>
+          <rect x="445" y="55" width="70" height="70" rx="8" fill="var(--green-t)" stroke="var(--green)" stroke-width="2"/>
+          <text x="480" y="95" text-anchor="middle" font-size="11" fill="var(--green)" font-weight="700">feather-blend</text>
+          <text x="480" y="290" text-anchor="middle" font-size="12" fill="var(--muted)">1080p output</text>
+        </svg></div>
+        <div class="grid" style="gap:10px">
+          <p>Lip-sync models charge by output resolution and seconds. Only the mouth area changes, so we crop the face, lip-sync the small crop, and blend it back into the untouched full-resolution frame with a feathered mask.</p>
+          <ul class="clean k-teal"><li>kie.ai InfiniteTalk: <b>480p ≈ US$0.015/s</b> vs 720p ≈ US$0.06/s, so about <b>4× cheaper</b></li><li>The rest of the frame keeps native 1080p sharpness</li><li>The model is limited to 15 s per job, which fits the shot-by-shot routing anyway</li><li>Fallback: if the blend seam is visible (fast head turns), re-run that shot at 720p full-frame</li></ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 04 WORKFLOW ============ -->
+<section class="chapter" id="workflow" data-title="Workflow" data-c="var(--amber)" style="--c1:#e48a00;--c2:#e3122a" hidden>
+  <div class="banner"><div class="wrap">
+    <span class="chap-no">04</span>
+    <span class="eyebrow">Chapter 04 · Stage-by-stage production workflow</span>
+    <h2>From Malay reel to RedNote note in 12 steps</h2>
+    <p>Each stage lists its input, the engine, what it outputs, the time it takes, and the quality gate it must pass before the next stage starts.</p>
+  </div></div>
+  <div class="wrap stack">
+
+    <div class="stage k-blue"><div class="rail"><span class="big">S1</span><span class="ttl">Ingest</span></div><div class="body">
+      <h3>Ingest &amp; register</h3>
+      <p>The video team drops masters into <span class="mono">01_INBOX</span> on Google Drive. A watcher picks up each new file, hashes it to avoid duplicates, assigns a job ID and creates a row in the tracker sheet.</p>
+      <div class="io"><div><span class="eyebrow">Input</span><p>.mp4 / .mov master, optional project file, optional clean (text-free) export</p></div><div><span class="eyebrow">Engine</span><p>Drive API (changes feed) + ffprobe</p></div><div><span class="eyebrow">Output</span><p>Job <span class="mono">PL-2026-0142</span>, manifest.json, tracker row = <span class="pill k-blue">QUEUED</span></p></div><div><span class="eyebrow">Time</span><p>&lt; 1 min</p></div></div>
+      <div class="gate"><b>Gate:</b> reject if bitrate &lt; 8 Mbps or a TikTok watermark is found → status <span class="mono">NEED_MASTER</span>.</div>
+    </div></div>
+
+    <div class="stage k-violet"><div class="rail"><span class="big">S2</span><span class="ttl">Analyse</span></div><div class="body">
+      <h3>Shot, face &amp; text-layer analysis</h3>
+      <p>Splits the reel into shots, labels each shot A–F (Chapter 02), finds every text layer with OCR, tracks it across frames and classifies it as L1–L5. Builds the per-shot routing plan.</p>
+      <div class="io"><div><span class="eyebrow">Engines</span><p>PySceneDetect · MediaPipe face mesh · PaddleOCR · Claude vision for layer classification</p></div><div><span class="eyebrow">Output</span><p><span class="mono">shots[]</span> with type, face %, <span class="mono">text_layers[]</span> with box, start/end, style ID, source text</p></div><div><span class="eyebrow">Time</span><p>2–4 min (CPU)</p></div></div>
+      <div class="gate"><b>Gate:</b> OCR confidence &lt; 0.7 on any layer → flag for review in G1 (the reviewer sees the frame and types the correct text).</div>
+    </div></div>
+
+    <div class="stage k-violet"><div class="rail"><span class="big">S3</span><span class="ttl">Transcribe</span></div><div class="body">
+      <h3>Malay speech → timed transcript</h3>
+      <p>Extracts the voice track, separates voice from background music (so the music can be reused), transcribes the Malay with word-level timestamps and speaker labels.</p>
+      <div class="io"><div><span class="eyebrow">Engines</span><p>Demucs (voice-music split) · Whisper large-v3 or ElevenLabs Scribe (Malay + code-switching)</p></div><div><span class="eyebrow">Output</span><p><span class="mono">transcript.ms.json</span> (words + times + speaker), <span class="mono">music_bed.wav</span></p></div><div><span class="eyebrow">Time</span><p>1–2 min</p></div></div>
+      <div class="gate"><b>Gate:</b> words per second outside 1.5–4.5, or more than 3% unknown tokens → re-run with the premium ASR.</div>
+    </div></div>
+
+    <div class="stage k-amber"><div class="rail"><span class="big">S4</span><span class="ttl">Localise</span></div><div class="body">
+      <h3>Malaysian-Mandarin script, captions &amp; post copy</h3>
+      <p>Claude rewrites the content (it does not translate word for word) into natural Malaysian Mandarin, segment by segment, so each line fits its time slot. It also produces the on-screen text set (title card, question card, word-pop chunks) and the RedNote title, body and hashtags in the same call.</p>
+      <div class="io"><div><span class="eyebrow">Engine</span><p>Claude Sonnet 5.5 (Standard) / Opus 5.5 (Premium), prompt-cached glossary + style guide</p></div><div><span class="eyebrow">Rules</span><ul class="clean"><li>Mandarin syllables ≈ Malay duration × 0.95 (±10%)</li><li>Captions: 4–8 characters per pop</li><li>Title ≤ 20 characters, with a hook</li><li>Keep "PhoneLab", model names (iPhone 15 Pro), and prices in RM</li></ul></div><div><span class="eyebrow">Output</span><p><span class="mono">script.zh.json</span>, <span class="mono">captions.zh.json</span>, <span class="mono">post.zh.md</span></p></div><div><span class="eyebrow">Time</span><p>&lt; 1 min</p></div></div>
+      <div class="tbl"><table style="min-width:520px">
+        <thead><tr><th>Malay (source)</th><th>Malaysian Mandarin (use)</th><th>Avoid (mainland / stiff)</th></tr></thead>
+        <tbody>
+          <tr><td>skrin pecah</td><td class="zh">屏幕爆了 / 换屏</td><td class="zh muted">屏幕破碎</td></tr>
+          <tr><td>bateri kembung</td><td class="zh">电池膨胀、鼓起来</td><td class="zh muted">电池鼓包现象</td></tr>
+          <tr><td>tak boleh charge</td><td class="zh">充不到电</td><td class="zh muted">无法充电</td></tr>
+          <tr><td>masuk air</td><td class="zh">进水</td><td class="zh muted">液体损坏</td></tr>
+          <tr><td>harga berpatutan</td><td class="zh">价钱合理、很划算</td><td class="zh muted">价格实惠</td></tr>
+          <tr><td>handphone</td><td class="zh">手机 (spoken "handphone" OK)</td><td class="zh muted">移动电话</td></tr>
+          <tr><td>datang kedai kami</td><td class="zh">来我们店看看咯</td><td class="zh muted">欢迎莅临门店</td></tr>
+        </tbody>
+      </table></div>
+      <div class="gate"><b>Gate G1 (human, 5–8 min):</b> a Mandarin-speaking staff member checks the script side by side with the Malay transcript in the review sheet and approves or edits it. Edits go back into the glossary automatically.</div>
+    </div></div>
+
+    <div class="stage k-teal"><div class="rail"><span class="big">S5</span><span class="ttl">Voice</span></div><div class="body">
+      <h3>Cloned Mandarin voice-over</h3>
+      <p>Generates the Mandarin audio per segment in the presenter's cloned voice. It is cloned once from 1–3 minutes of clean speech, with written consent. Each segment is fitted to its slot with gentle time-stretching, then mixed back over the original music bed.</p>
+      <div class="io"><div><span class="eyebrow">Engines</span><p>Standard: MiniMax Speech / Fish Audio · Premium: ElevenLabs · Economy: CosyVoice 2 (self-host)</p></div><div><span class="eyebrow">Output</span><p><span class="mono">vo.zh.wav</span>, <span class="mono">mix.wav</span> (−14 LUFS, voice ducks music by 10 dB)</p></div><div><span class="eyebrow">Time</span><p>1–2 min</p></div></div>
+      <div class="gate"><b>Gate:</b> any segment needing more than ±12% stretch → back to S4 to shorten or lengthen that line automatically, max 2 retries, then flag.</div>
+    </div></div>
+
+    <div class="stage k-teal"><div class="rail"><span class="big">S6</span><span class="ttl">Lip-sync</span></div><div class="body">
+      <h3>Per-shot lip-sync (type A shots only)</h3>
+      <p>For each frontal talking shot: crop the face, run lip-sync with that shot's Mandarin audio, then feather-blend it back. Shots of type B–E skip this stage entirely.</p>
+      <div class="io"><div><span class="eyebrow">Engines</span><p>Standard: kie.ai InfiniteTalk 480p or LatentSync (fal) on the face crop · Premium: Sync Labs lipsync-2-pro / InfiniteTalk 720p</p></div><div><span class="eyebrow">Output</span><p><span class="mono">shots/A_03_ls.mp4</span> … re-assembled timeline</p></div><div><span class="eyebrow">Time</span><p>3–10 min (cloud GPU, parallel per shot)</p></div></div>
+      <div class="gate"><b>Gate:</b> automatic sync score (SyncNet confidence) below threshold, or the face-landmark jitter spikes → retry at the higher tier for that shot only.</div>
+    </div></div>
+
+    <div class="stage k-red"><div class="rail"><span class="big">S7</span><span class="ttl">Clean plate</span></div><div class="body">
+      <h3>Remove burned-in text</h3>
+      <p>Builds a mask from the tracked text layers (white glyphs plus their drop shadow), then fills the masked pixels using neighbouring frames (temporal video inpainting), so moving shirts and hands stay consistent. Opaque layers (title cards) are skipped because they get rebuilt in S8.</p>
+      <div class="seq">
+        <figure class="k-red"><span class="num">1</span><div class="phone"><img src="{{IMG:f4_before}}" alt=""></div><figcaption><b>Source</b> · question card burned in</figcaption></figure>
+        <figure class="k-red"><span class="num">2</span><div class="phone"><img src="{{IMG:f4_mask}}" alt=""></div><figcaption><b>Mask</b> · glyphs + shadow detected (red)</figcaption></figure>
+        <figure class="k-red"><span class="num">3</span><div class="phone"><img src="{{IMG:f4_clean}}" alt=""></div><figcaption><b>Clean plate</b> · text removed</figcaption></figure>
+        <figure class="k-green"><span class="num">4</span><div class="phone"><img src="{{IMG:f4_after}}" alt=""></div><figcaption><b>Re-captioned</b> · Chinese in house style</figcaption></figure>
+      </div>
+      <div class="callout k-amber"><span class="ic">!</span><div><p><b>This is a real run on your frame</b>, using basic single-frame OpenCV inpainting as a quick proof. Look closely at frame 3: the "PhoneLab" logo on the shirt got partly smudged because the caption crossed it. Production uses temporal inpainting (ProPainter), which borrows the real pixels from frames where the text is not covering the logo and largely fixes this. With clean masters this stage is skipped altogether.</p></div></div>
+      <div class="io"><div><span class="eyebrow">Engines</span><p>Mask: OCR boxes + luminance threshold + 15 px dilation · Fill: ProPainter (self-host GPU) · Premium fallback: aggregator video-erase model</p></div><div><span class="eyebrow">Output</span><p><span class="mono">clean_plate.mp4</span></p></div><div><span class="eyebrow">Time</span><p>3–8 min GPU per 60 s</p></div></div>
+      <div class="gate"><b>Gate:</b> the residual-text OCR pass on the clean plate must find 0 Latin characters inside old text boxes.</div>
+    </div></div>
+
+    <div class="stage k-red"><div class="rail"><span class="big">S8</span><span class="ttl">Re-caption</span></div><div class="body">
+      <h3>Chinese captions in PhoneLab style</h3>
+      <p>Renders the Chinese text with coded templates that copy each original layer style: same box geometry, red bars, weight, shadow and animation (typewriter cursor, word pop). The same templates are used on every reel, so the look is consistent and never hand-made.</p>
+      <div class="grid g3">
+        <div class="pair"><figure><div class="phone"><img src="{{IMG:f1_before}}" alt=""></div><figcaption>L2 original</figcaption></figure><span class="arrow">→</span><figure><div class="phone"><img src="{{IMG:f1_after}}" alt=""></div><figcaption>L2 rebuilt <span class="zh">手机最常见的3大问题</span></figcaption></figure></div>
+        <div class="pair"><figure><div class="phone"><img src="{{IMG:f5_before}}" alt=""></div><figcaption>L4 original</figcaption></figure><span class="arrow">→</span><figure><div class="phone"><img src="{{IMG:f5_after}}" alt=""></div><figcaption>L4 re-captioned <span class="zh">通常第一个</span></figcaption></figure></div>
+        <div class="card tint k-red"><h4>Template spec (per layer)</h4><ul class="clean"><li>Font: Noto Sans SC Black / Alibaba PuHuiTi Heavy (both free for commercial use)</li><li>Fill #FFFFFF, 3 px dark stroke, 6 px soft drop shadow</li><li>L2: 2 lines max, 9 characters per line</li><li>L3: typewriter at 14 characters/s + ▌ cursor</li><li>L4: 4–8 characters per pop, scale 92→100% in 120 ms</li><li>Safe zone: keep clear of the bottom 18% (RedNote UI overlays)</li></ul></div>
+      </div>
+      <div class="io"><div><span class="eyebrow">Engine</span><p>Remotion (React video templates) or FFmpeg + ASS subtitles for the Economy tier</p></div><div><span class="eyebrow">Output</span><p><span class="mono">PL-2026-0142_zh_1080x1920.mp4</span></p></div><div><span class="eyebrow">Time</span><p>1–3 min</p></div></div>
+    </div></div>
+
+    <div class="stage k-pink"><div class="rail"><span class="big">S9</span><span class="ttl">Package</span></div><div class="body">
+      <h3>RedNote packaging</h3>
+      <div class="grid g2" style="align-items:start">
+        <div class="grid" style="gap:10px">
+          <p>RedNote is a search-and-save platform. The cover and title do more work than on TikTok. The pipeline produces:</p>
+          <ul class="clean k-pink"><li><b>Cover</b> 1080×1440 (3:4): best face frame, big Chinese hook title, red highlight word</li><li><b>Title</b> ≤ 20 characters with a number or question hook</li><li><b>Body</b> 150–400 characters: problem → cause → PhoneLab tip → soft call to action (no phone numbers, WhatsApp links or external URLs, which RedNote suppresses)</li><li><b>Hashtags</b> 5–8 topics: problem + device + location (#吉隆坡 #马来西亚)</li><li><b>AI declaration</b> toggle on (synthetic voice / lip-sync), as required by RedNote's AI-content labelling rules</li><li>Location tag: PhoneLab branch</li></ul>
+        </div>
+        <div class="mock-xhs">
+          <div class="cover"><img src="{{IMG:f5_clean}}" alt="Cover mock-up"><div class="ttl">手机最常坏的<em>3个地方</em><br>你中了几个？</div></div>
+          <div class="meta"><div class="h">手机最常见的3大问题，修手机前先看！</div><div class="muted">我们店每天收到最多的就是这3种问题…第一个就是屏幕爆了</div><div class="tags">#手机维修 #iPhone维修 #换屏 #吉隆坡 #马来西亚生活</div></div>
+        </div>
+      </div>
+    </div></div>
+
+    <div class="stage k-green"><div class="rail"><span class="big">G2</span><span class="ttl">Final QA</span></div><div class="body">
+      <h3>Final QA (human, 5–10 min)</h3>
+      <p>The reviewer watches the full video once with sound on, against the checklist in Chapter 06, and clicks Approve / Fix in the tracker. "Fix" takes a reason code (VOICE, SYNC, RESIDUE, CAPTION, COVER) that re-runs only the affected stage.</p>
+    </div></div>
+
+    <div class="stage k-pink"><div class="rail"><span class="big">S10</span><span class="ttl">Publish</span></div><div class="body">
+      <h3>Publish &amp; log</h3>
+      <p>A person uploads from <span class="mono">04_READY</span> through the Xiaohongshu Creator Centre (web) or the app, pastes the title, body and tags from the tracker, sets the cover and scheduled time, and pastes the note URL back into the tracker. RedNote has no open publishing API for regular accounts, and posting bots risk account limits, so this step stays manual by design (~3 min).</p>
+    </div></div>
+  </div>
+</section>
+
+<!-- ============ 05 AUTOMATION ============ -->
+<section class="chapter" id="automation" data-title="Automation" data-c="var(--teal)" style="--c1:#0b9c9a;--c2:#2360e0" hidden>
+  <div class="banner"><div class="wrap">
+    <span class="chap-no">05</span>
+    <span class="eyebrow">Chapter 05 · Running it as a production line</span>
+    <h2>Automation architecture</h2>
+    <p>How the pipeline runs unattended: where files live, what triggers each job, where it computes, how status is tracked, what happens on failure, and how new reels flow through without anyone starting them.</p>
+  </div></div>
+  <div class="wrap stack">
+
+    <div class="section">
+      <div class="head"><span class="eyebrow kc k-teal">System map</span><h3>Components and data flow</h3></div>
+      <div style="overflow-x:auto" class="card">
+      <svg viewBox="0 0 1100 440" width="100%" role="img" aria-label="Architecture diagram" style="min-width:820px">
+        <defs><marker id="a2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--muted)"/></marker></defs>
+        <g font-family="Inter, sans-serif">
+        <rect x="20" y="40" width="190" height="150" rx="16" fill="var(--blue-t)" stroke="var(--blue)" stroke-width="2"/>
+        <text x="115" y="68" text-anchor="middle" font-weight="700" fill="var(--blue)" font-size="15">Google Drive</text>
+        <text x="40" y="96" font-size="12" fill="var(--ink)">01_INBOX (masters)</text><text x="40" y="116" font-size="12" fill="var(--ink)">02_WORK (per job)</text><text x="40" y="136" font-size="12" fill="var(--ink)">03_REVIEW</text><text x="40" y="156" font-size="12" fill="var(--ink)">04_READY · 05_POSTED</text>
+        <rect x="20" y="250" width="190" height="130" rx="16" fill="var(--green-t)" stroke="var(--green)" stroke-width="2"/>
+        <text x="115" y="278" text-anchor="middle" font-weight="700" fill="var(--green)" font-size="15">Tracker (Google Sheet)</text>
+        <text x="40" y="304" font-size="12" fill="var(--ink)">1 row per reel · status</text><text x="40" y="324" font-size="12" fill="var(--ink)">script review tab</text><text x="40" y="344" font-size="12" fill="var(--ink)">cost + timing log</text><text x="40" y="364" font-size="12" fill="var(--ink)">glossary tab</text>
+        <rect x="300" y="120" width="220" height="190" rx="16" fill="var(--violet-t)" stroke="var(--violet)" stroke-width="2"/>
+        <text x="410" y="148" text-anchor="middle" font-weight="700" fill="var(--violet)" font-size="15">Orchestrator</text>
+        <text x="320" y="176" font-size="12" fill="var(--ink)">Python worker (queue)</text><text x="320" y="196" font-size="12" fill="var(--ink)">cron every 10 min +</text><text x="320" y="216" font-size="12" fill="var(--ink)">Drive change feed</text><text x="320" y="236" font-size="12" fill="var(--ink)">state machine per job</text><text x="320" y="256" font-size="12" fill="var(--ink)">retries · budget guard</text><text x="320" y="276" font-size="12" fill="var(--ink)">provider adapters</text>
+        <rect x="610" y="20" width="220" height="110" rx="16" fill="var(--amber-t)" stroke="var(--amber)" stroke-width="2"/>
+        <text x="720" y="48" text-anchor="middle" font-weight="700" fill="var(--amber)" font-size="15">LLM / speech APIs</text>
+        <text x="630" y="76" font-size="12" fill="var(--ink)">Claude (localise, vision)</text><text x="630" y="96" font-size="12" fill="var(--ink)">Whisper / Scribe (ASR)</text><text x="630" y="116" font-size="12" fill="var(--ink)">MiniMax · Fish · ElevenLabs</text>
+        <rect x="610" y="160" width="220" height="110" rx="16" fill="var(--teal-t)" stroke="var(--teal)" stroke-width="2"/>
+        <text x="720" y="188" text-anchor="middle" font-weight="700" fill="var(--teal)" font-size="15">Video model APIs</text>
+        <text x="630" y="216" font-size="12" fill="var(--ink)">kie.ai (InfiniteTalk, Kling)</text><text x="630" y="236" font-size="12" fill="var(--ink)">fal.ai (LatentSync, erase)</text><text x="630" y="256" font-size="12" fill="var(--ink)">Sync Labs (premium)</text>
+        <rect x="610" y="300" width="220" height="110" rx="16" fill="var(--red-t)" stroke="var(--red)" stroke-width="2"/>
+        <text x="720" y="328" text-anchor="middle" font-weight="700" fill="var(--red)" font-size="15">GPU / render worker</text>
+        <text x="630" y="356" font-size="12" fill="var(--ink)">Modal / RunPod serverless</text><text x="630" y="376" font-size="12" fill="var(--ink)">ProPainter · OCR · Demucs</text><text x="630" y="396" font-size="12" fill="var(--ink)">Remotion render</text>
+        <rect x="900" y="120" width="180" height="190" rx="16" fill="var(--pink-t)" stroke="var(--pink)" stroke-width="2"/>
+        <text x="990" y="148" text-anchor="middle" font-weight="700" fill="var(--pink)" font-size="15">People</text>
+        <text x="915" y="178" font-size="12" fill="var(--ink)">Reviewer: G1, G2</text><text x="915" y="198" font-size="12" fill="var(--ink)">Poster: RedNote</text><text x="915" y="218" font-size="12" fill="var(--ink)">Owner: weekly KPIs</text>
+        <text x="915" y="250" font-size="12" fill="var(--muted)">alerted by email</text><text x="915" y="268" font-size="12" fill="var(--muted)">digest</text>
+        <path d="M210 115 C 260 115, 260 180, 298 180" stroke="var(--muted)" stroke-width="2" fill="none" marker-end="url(#a2)"/>
+        <path d="M298 250 C 260 250, 250 315, 212 315" stroke="var(--muted)" stroke-width="2" fill="none" marker-end="url(#a2)"/>
+        <path d="M520 170 C 570 170, 570 75, 608 75" stroke="var(--muted)" stroke-width="2" fill="none" marker-end="url(#a2)"/>
+        <path d="M520 215 L 608 215" stroke="var(--muted)" stroke-width="2" fill="none" marker-end="url(#a2)"/>
+        <path d="M520 260 C 570 260, 570 355, 608 355" stroke="var(--muted)" stroke-width="2" fill="none" marker-end="url(#a2)"/>
+        <path d="M830 215 L 898 215" stroke="var(--muted)" stroke-width="2" fill="none" marker-end="url(#a2)" stroke-dasharray="5 4"/>
+        <path d="M960 310 C 900 430, 300 430, 212 362" stroke="var(--muted)" stroke-width="2" fill="none" marker-end="url(#a2)" stroke-dasharray="5 4"/>
+        <text x="470" y="430" font-size="11" fill="var(--muted)">approve / fix in tracker</text>
+        </g>
+      </svg></div>
+    </div>
+
+    <div class="section">
+      <div class="head"><span class="eyebrow kc k-violet">Job lifecycle</span><h3>Status states (one per tracker row)</h3></div>
+      <div class="flow">
+        <span class="s k-blue">QUEUED</span><span class="to">→</span><span class="s k-violet">ANALYSING</span><span class="to">→</span><span class="s k-amber">SCRIPT_READY</span><span class="to">→</span><span class="s k-green">SCRIPT_APPROVED</span><span class="to">→</span><span class="s k-teal">RENDERING</span><span class="to">→</span><span class="s k-amber">QA_READY</span><span class="to">→</span><span class="s k-green">APPROVED</span><span class="to">→</span><span class="s k-pink">SCHEDULED</span><span class="to">→</span><span class="s k-pink">POSTED</span>
+      </div>
+      <div class="flow"><span class="muted" style="font-size:.86rem">Side exits:</span><span class="s k-red">NEED_MASTER</span><span class="s k-red">FIX_REQUESTED → re-run stage</span><span class="s k-red">FAILED (after 3 retries)</span><span class="s k-red">BUDGET_HOLD</span></div>
+    </div>
+
+    <div class="grid g2">
+      <div class="section">
+        <div class="head"><span class="eyebrow kc k-blue">Drive structure &amp; naming</span><h3>Folder convention</h3></div>
+<pre class="code"><span class="c"># Shared drive: PL_VideoRepurposing</span>
+01_INBOX/          <span class="c"># video team drops masters here</span>
+  2025-03_screen-tips_MS.mp4
+02_WORK/
+  PL-2026-0142/
+    manifest.json      <span class="c"># shots, layers, routing, costs</span>
+    transcript.ms.json
+    script.zh.json     <span class="c"># approved at G1</span>
+    vo.zh.wav  mix.wav
+    clean_plate.mp4
+    shots/A_01_ls.mp4 …
+03_REVIEW/
+  PL-2026-0142_zh_v1.mp4
+04_READY/
+  PL-2026-0142_zh_FINAL.mp4
+  PL-2026-0142_cover_3x4.jpg
+  PL-2026-0142_post.md
+05_POSTED/           <span class="c"># archived after URL logged</span>
+00_SYSTEM/
+  glossary.csv  style_guide.md
+  voices.json   templates/</pre>
+      </div>
+      <div class="section">
+        <div class="head"><span class="eyebrow kc k-amber">Job manifest (excerpt)</span><h3>What the orchestrator tracks per reel</h3></div>
+<pre class="code">{
+  <span class="k">"job"</span>: <span class="s">"PL-2026-0142"</span>, <span class="k">"tier"</span>: <span class="s">"standard"</span>,
+  <span class="k">"source"</span>: {<span class="k">"file"</span>: <span class="s">"2025-03_screen-tips_MS.mp4"</span>,
+             <span class="k">"dur"</span>: 58.4, <span class="k">"res"</span>: <span class="s">"1080x1920"</span>, <span class="k">"mbps"</span>: 14.2},
+  <span class="k">"shots"</span>: [
+    {<span class="k">"id"</span>: <span class="s">"A_01"</span>, <span class="k">"in"</span>: 0.0, <span class="k">"out"</span>: 6.8, <span class="k">"type"</span>: <span class="s">"A"</span>,
+     <span class="k">"face_pct"</span>: 0.14, <span class="k">"lipsync"</span>: <span class="s">"kie/infinitetalk-480"</span>},
+    {<span class="k">"id"</span>: <span class="s">"C_02"</span>, <span class="k">"in"</span>: 6.8, <span class="k">"out"</span>: 11.2, <span class="k">"type"</span>: <span class="s">"C"</span>,
+     <span class="k">"lipsync"</span>: null}
+  ],
+  <span class="k">"layers"</span>: [
+    {<span class="k">"style"</span>: <span class="s">"L2_title"</span>, <span class="k">"in"</span>: 0.0, <span class="k">"out"</span>: 2.6,
+     <span class="k">"src"</span>: <span class="s">"TOP 3 COMMON PHONE ISSUES"</span>,
+     <span class="k">"zh"</span>: <span class="s">"手机最常见的3大问题"</span>, <span class="k">"inpaint"</span>: false}
+  ],
+  <span class="k">"cost_usd"</span>: {<span class="k">"asr"</span>: 0.006, <span class="k">"llm"</span>: 0.03, <span class="k">"tts"</span>: 0.05,
+               <span class="k">"lipsync"</span>: 0.58, <span class="k">"gpu"</span>: 0.21},
+  <span class="k">"status"</span>: <span class="s">"QA_READY"</span>
+}</pre>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="head"><span class="eyebrow kc k-red">Reliability</span><h3>Guard-rails built into the orchestrator</h3></div>
+      <div class="grid g3">
+        <div class="card tint k-red"><h4>Retries &amp; fallbacks</h4><p>Each provider call retries 3× with backoff. On a hard failure the adapter falls back to the next provider in the tier list (e.g. InfiniteTalk → LatentSync → Sync Labs).</p></div>
+        <div class="card tint k-amber"><h4>Budget guard</h4><p>A per-reel cap (e.g. US$2 Standard) and a monthly cap. The cost forecast from S2 is checked before the paid stages. If over the cap → <span class="mono">BUDGET_HOLD</span> plus an alert.</p></div>
+        <div class="card tint k-violet"><h4>Idempotent stages</h4><p>Every stage writes its output to <span class="mono">02_WORK</span>. A re-run skips finished stages, so a "fix caption" request costs cents, not a full re-render.</p></div>
+        <div class="card tint k-blue"><h4>Batch mode for the backlog</h4><p>Process 20 reels per night run. The reviewer clears G1 scripts in the morning (≈ 2 h for 20), renders run in the afternoon, G2 QA the next morning.</p></div>
+        <div class="card tint k-teal"><h4>Live mode for new reels</h4><p>The Drive change feed starts a job within 10 min of upload, and the script is ready for G1 within ~15 min.</p></div>
+        <div class="card tint k-green"><h4>Secrets &amp; consent</h4><p>API keys live in the worker's secret store, never in Drive or the sheet. The voice and face clone of the presenter are used only under a signed consent form stored in <span class="mono">00_SYSTEM</span>.</p></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="head"><span class="eyebrow kc k-blue">Where it runs</span><h3>Hosting options for the orchestrator</h3></div>
+      <div class="tbl"><table>
+        <thead><tr><th>Option</th><th>What runs there</th><th class="num">Monthly (est.)</th><th>Verdict</th></tr></thead>
+        <tbody>
+          <tr class="hl"><td><b>Modal</b> (serverless Python + GPU)</td><td>Orchestrator cron + ProPainter/OCR/Remotion on per-second GPUs</td><td class="num">US$0–40</td><td><span class="pill k-green">Recommended</span> pay per second, includes monthly free credit</td></tr>
+          <tr><td>RunPod serverless</td><td>GPU stages only; orchestrator elsewhere</td><td class="num">US$5–40</td><td><span class="pill k-blue">Good alt</span> cheaper GPUs, more setup</td></tr>
+          <tr><td>Small VPS (Hetzner / DO) + APIs only</td><td>Orchestrator; all GPU work via fal/kie</td><td class="num">US$6–12</td><td><span class="pill k-amber">Simplest</span> no self-hosted inpainting</td></tr>
+          <tr><td>GitHub Actions cron</td><td>Orchestrator only (no GPU)</td><td class="num">US$0</td><td><span class="pill k-amber">Pilot only</span> 6 h job cap</td></tr>
+          <tr><td>Office PC with GPU</td><td>Everything locally</td><td class="num">electricity</td><td><span class="pill k-red">Not advised</span> single point of failure</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 06 SOP ============ -->
+<section class="chapter" id="sop" data-title="SOP" data-c="var(--green)" style="--c1:#13994a;--c2:#0b9c9a" hidden>
+  <div class="banner"><div class="wrap">
+    <span class="chap-no">06</span>
+    <span class="eyebrow">Chapter 06 · Standard operating procedures</span>
+    <h2>Who does what, every day</h2>
+    <p>The machine handles the heavy lifting. These SOPs cover the human parts: approvals, quality checks, posting, and keeping the glossary and templates healthy.</p>
+  </div></div>
+  <div class="wrap stack">
+
+    <div class="section">
+      <div class="head"><span class="eyebrow kc k-green">Roles (swimlane)</span><h3>Four roles; one person can hold several</h3></div>
+      <div class="lanes">
+        <div class="lane k-blue"><div class="who">Video team<small>external</small></div><div class="acts"><span>Upload masters to 01_INBOX</span><span>Supply clean / project files</span><span>Re-send on NEED_MASTER</span></div></div>
+        <div class="lane k-violet"><div class="who">Pipeline operator<small>tech, ~2 h/week</small></div><div class="acts"><span>Monitor FAILED / BUDGET_HOLD</span><span>Provider keys &amp; credits top-up</span><span>Monthly provider bake-off</span><span>Template changes</span></div></div>
+        <div class="lane k-amber"><div class="who">Mandarin reviewer<small>staff, ~15 min/reel</small></div><div class="acts"><span>G1 script approval</span><span>G2 final QA</span><span>Glossary updates</span><span>Fix reason codes</span></div></div>
+        <div class="lane k-pink"><div class="who">RedNote poster<small>marketing</small></div><div class="acts"><span>Upload + schedule</span><span>AI declaration on</span><span>Log note URL</span><span>Reply to comments in Mandarin</span><span>Weekly stats</span></div></div>
+      </div>
+    </div>
+
+    <div class="grid g2">
+      <div class="card tint k-amber"><span class="tag">SOP-G1 · Script review</span><h4>5–8 minutes per reel</h4>
+        <ol class="steps k-amber"><li>Open the tracker → filter <span class="mono">SCRIPT_READY</span>.</li><li>Open the review tab: Malay transcript (left), Mandarin script (middle), on-screen texts (right), with frame thumbnails.</li><li>Read the Mandarin aloud once. Does it sound like a KL repair-shop owner talking?</li><li>Check facts: model names, prices (RM), repair times, warranty claims must match the Malay exactly.</li><li>Fix any flagged OCR layers (red cells).</li><li>Check the title is ≤ 20 characters and the body has no phone number or URL.</li><li>Set status <span class="mono">SCRIPT_APPROVED</span>. Any wording you changed is offered as a glossary entry. Accept it if it should always apply.</li></ol></div>
+      <div class="card tint k-green"><span class="tag">SOP-G2 · Final QA checklist</span><h4>Watch once, sound on</h4>
+        <ul class="check k-green"><li>Voice sounds like the presenter, natural pace, no robotic words</li><li>Lip-sync: no visible mismatch or blur on face shots; seams invisible</li><li>No leftover Latin letters or smudges where old captions were</li><li>Shirt logo, watch, hands not distorted by inpainting</li><li>Chinese captions match what is said; no line over 2 rows</li><li>Title card matches PhoneLab style; sticker not overlapping text</li><li>Music bed present, voice clear at phone volume</li><li>Cover readable at thumbnail size; title hook is clear</li><li>Nothing important in the bottom 18% (RedNote UI)</li><li>Approve, or Fix with a reason code: VOICE / SYNC / RESIDUE / CAPTION / COVER</li></ul></div>
+      <div class="card tint k-pink"><span class="tag">SOP-P · Posting on RedNote</span><h4>~3 minutes per note</h4>
+        <ol class="steps k-pink"><li>Open <span class="mono">04_READY</span> → download the FINAL mp4 + cover.</li><li>Creator Centre → upload video → set the 3:4 cover.</li><li>Paste the title, body and hashtags from <span class="mono">post.md</span>.</li><li>Turn on the AI-generated content declaration.</li><li>Add the location (PhoneLab branch). Use scheduled publish for the best slot (start with evenings 8–10 pm MYT, test and adjust).</li><li>After it goes live, paste the note URL into the tracker → <span class="mono">POSTED</span>.</li><li>Pace: 1–2 notes per day. Do not dump the backlog at once, since bursts look spammy to the algorithm.</li></ol></div>
+      <div class="card tint k-violet"><span class="tag">SOP-OPS · Weekly operator routine</span><h4>~2 hours per week</h4>
+        <ol class="steps k-violet"><li>Monday: review failed / held jobs, re-queue or escalate.</li><li>Check provider credit balances; top up kie.ai / fal / MiniMax.</li><li>Review the cost log: average cost per reel vs tier target.</li><li>Read the week's Fix reason codes. If one code repeats more than 3 times, fix the root cause (template, prompt, threshold).</li><li>Monthly: run a 3-reel bake-off against any new or cheaper model and switch the adapter if it wins.</li><li>Back up <span class="mono">00_SYSTEM</span> (glossary, style guide, templates).</li></ol></div>
+    </div>
+
+    <div class="section">
+      <div class="head"><span class="eyebrow kc k-red">Escalation</span><h3>When to stop the line</h3></div>
+      <div class="tbl"><table>
+        <thead><tr><th>Situation</th><th>Action</th><th>Owner</th></tr></thead>
+        <tbody>
+          <tr><td>Wrong price / warranty / safety claim in script</td><td>Block at G1. Never auto-approve.</td><td>Reviewer</td></tr>
+          <tr><td>Presenter withdraws voice/face consent</td><td>Disable clone, switch reels to stock Mandarin voice + subtitles only</td><td>Owner</td></tr>
+          <tr><td>RedNote limits reach or flags a note</td><td>Pause posting 48 h, review AI declaration + content, slow the cadence</td><td>Poster</td></tr>
+          <tr><td>Provider price change &gt; 30%</td><td>Run a bake-off, swap the adapter</td><td>Operator</td></tr>
+          <tr><td>Same QA failure 3+ times in a week</td><td>Freeze that tier, fix the template or prompt</td><td>Operator</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 07 TOOLS ============ -->
+<section class="chapter" id="tools" data-title="Plugins & skills" data-c="var(--pink)" style="--c1:#d42a86;--c2:#7136e0" hidden>
+  <div class="banner"><div class="wrap">
+    <span class="chap-no">07</span>
+    <span class="eyebrow">Chapter 07 · Tooling map</span>
+    <h2>Plugins, skills, connectors and services</h2>
+    <p>What Claude uses to build and run this, what is already connected in this workspace, and which outside accounts you need to open.</p>
+  </div></div>
+  <div class="wrap stack">
+
+    <div class="section">
+      <div class="head"><span class="eyebrow kc k-pink">Claude skills (available in this workspace)</span><h3>Used to build the pipeline</h3></div>
+      <div class="tbl"><table>
+        <thead><tr><th>Skill</th><th>Stage</th><th>What it does here</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">ecc:video-editing</td><td><span class="pill k-red">S7 S8</span></td><td>FFmpeg cutting, shot assembly, overlays, audio mix, export presets</td></tr>
+          <tr><td class="mono">ecc:remotion-video-creation</td><td><span class="pill k-red">S8 S9</span></td><td>Code-based Chinese caption and title-card templates; cover generator</td></tr>
+          <tr><td class="mono">ecc:fal-ai-media</td><td><span class="pill k-teal">S5 S6 S7</span></td><td>Calls to fal-hosted lip-sync (LatentSync, Kling), TTS and video-erase models</td></tr>
+          <tr><td class="mono">ecc:videodb</td><td><span class="pill k-violet">S2 S3</span></td><td>Indexes the whole library: searchable transcripts, scene index, re-use of clips</td></tr>
+          <tr><td class="mono">ecc:cost-aware-llm-pipeline</td><td><span class="pill k-amber">S4</span></td><td>Model routing (Haiku/Sonnet/Opus), budget caps</td></tr>
+          <tr><td class="mono">ecc:prompt-caching-strategy</td><td><span class="pill k-amber">S4</span></td><td>Caches the long style guide and glossary so each reel pays for it once</td></tr>
+          <tr><td class="mono">ecc:brand-voice</td><td><span class="pill k-amber">S4</span></td><td>PhoneLab Mandarin tone guide: friendly expert, Malaysian particles in moderation</td></tr>
+          <tr><td class="mono">searchfit-seo:content-translation</td><td><span class="pill k-amber">S4</span></td><td>Glossary discipline, terminology consistency across 200+ reels</td></tr>
+          <tr><td class="mono">ecc:content-engine</td><td><span class="pill k-pink">S9</span></td><td>RedNote titles, body copy and hashtag sets per topic cluster</td></tr>
+          <tr><td class="mono">ecc:short-video-distribution</td><td><span class="pill k-pink">S10</span></td><td>Posting cadence, cover A/B ideas, cross-platform calendar</td></tr>
+          <tr><td class="mono">loop / ecc:continuous-agent-loop</td><td><span class="pill k-blue">Ops</span></td><td>The scheduled orchestrator run that clears the queue</td></tr>
+          <tr><td class="mono">anthropic-skills:xlsx · google-workspace</td><td><span class="pill k-green">Ops</span></td><td>Tracker sheet, review tab, cost reports</td></tr>
+          <tr><td class="mono">ecc:verification-loop · code-review</td><td><span class="pill k-violet">Build</span></td><td>Tests and review of the pipeline code before it goes live</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+
+    <div class="grid g2">
+      <div class="card tint k-blue"><span class="tag">Connectors</span><h4>Already connected</h4><ul class="clean"><li><b>Google Drive</b>: can see <span class="mono">PL_VideoRepurposing</span>. This is the intake and output hub.</li><li><b>Gmail / Google Calendar</b>: for alert digests and review reminders</li><li><b>GitHub</b>: repo <span class="mono">PL_VideoRepurposing</span> holds the pipeline code</li></ul></div>
+      <div class="card tint k-amber"><span class="tag">Accounts to open</span><h4>External services (API keys)</h4><ul class="clean"><li><b>Anthropic API</b>: localisation + vision</li><li><b>kie.ai</b>: InfiniteTalk / Kling lip-sync, pay-as-you-go credits</li><li><b>fal.ai</b>: LatentSync, MiniMax TTS, video erase</li><li><b>MiniMax</b> or <b>Fish Audio</b>: Mandarin voice cloning</li><li><b>OpenAI</b> (Whisper) or <b>ElevenLabs</b> (Scribe + premium voice)</li><li><b>Modal</b>: orchestrator + GPU</li><li>Optional: <b>Sync Labs</b> (premium lip-sync), <b>Higgsfield</b> (manual creative work)</li></ul></div>
+    </div>
+
+    <div class="section">
+      <div class="head"><span class="eyebrow kc k-violet">Open-source models (self-hosted on the GPU worker)</span><h3>Free engines that cut per-reel cost</h3></div>
+      <div class="grid g4">
+        <div class="card"><span class="tag k-violet">ASR</span><h4>Whisper large-v3</h4><p class="muted">Malay + English code-switching, word timestamps</p></div>
+        <div class="card"><span class="tag k-violet">Separation</span><h4>Demucs</h4><p class="muted">Splits voice from music so the original music bed can be kept</p></div>
+        <div class="card"><span class="tag k-violet">OCR</span><h4>PaddleOCR</h4><p class="muted">Finds and tracks burned-in text boxes</p></div>
+        <div class="card"><span class="tag k-violet">Faces</span><h4>MediaPipe</h4><p class="muted">Face coverage % and mouth visibility per shot</p></div>
+        <div class="card"><span class="tag k-red">Inpaint</span><h4>ProPainter</h4><p class="muted">Temporal video inpainting for text removal</p></div>
+        <div class="card"><span class="tag k-teal">TTS</span><h4>CosyVoice 2</h4><p class="muted">Strong Mandarin voice cloning (Economy tier)</p></div>
+        <div class="card"><span class="tag k-teal">Lip-sync</span><h4>LatentSync / MuseTalk</h4><p class="muted">Cheap lip-sync on face crops</p></div>
+        <div class="card"><span class="tag k-blue">Shots</span><h4>PySceneDetect</h4><p class="muted">Cut detection for per-shot routing</p></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="head"><span class="eyebrow kc k-amber">Providers you mentioned</span><h3>Where each fits</h3></div>
+      <div class="grid g3">
+        <div class="card tint k-teal"><span class="tag">kie.ai</span><h4>Best-value aggregator</h4><p>One credit wallet for many video and audio models (InfiniteTalk, Kling, Veo, and more), priced below the official APIs. InfiniteTalk lip-sync is listed at <b>~US$0.015/s at 480p</b> and <b>~US$0.06/s at 720p</b>, max 15 s per job. <b>Role: default Standard-tier lip-sync.</b></p></div>
+        <div class="card tint k-violet"><span class="tag">Higgsfield</span><h4>Creator studio, credit plans</h4><p>Lip-sync (Speak 2.0) is about <b>14 credits per 5 s at 720p</b>. Depending on the plan that is roughly <b>US$7–12 per minute</b>, and credits expire monthly. Plan prices vary by country. Excellent for hand-made hero pieces, but it is UI-first and pricier per second than API aggregators. <b>Role: optional manual tool for campaign reels.</b></p></div>
+        <div class="card tint k-amber"><span class="tag">promptedit.com</span><h4>To be evaluated</h4><p>I could not find reliable public information on its models, API access or pricing, so I am not putting numbers to it. It goes into the Phase-1 bake-off. If it offers prompt-based text removal or recaptioning through an API, it could compete for stage S7/S8.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 08 COSTING ============ -->
+<section class="chapter" id="costing" data-title="Costing" data-c="var(--red)" style="--c1:#e3122a;--c2:#e48a00" hidden>
+  <div class="banner"><div class="wrap">
+    <span class="chap-no">08</span>
+    <span class="eyebrow">Chapter 08 · Platforms, prices and per-video cost</span>
+    <h2>What each reel costs, on each platform</h2>
+    <p>Prices per stage across economical, mid and premium providers; per-reel totals by tier; human time; and a live calculator for the backlog and the monthly run-rate.</p>
+  </div></div>
+  <div class="wrap stack">
+
+    <div class="callout k-amber"><span class="ic">$</span><div><p><b>How to read these numbers:</b> provider prices are indicative list prices as of Nov 2026, normalised to <b>one 60-second reel</b> (about 250 Chinese characters of speech). Aggregator and credit-plan prices change monthly, so the Phase-1 bake-off replaces them with measured cost per reel. The FX default is US$1 = RM 4.40 and can be edited in the calculator.</p></div></div>
+
+    <div class="section">
+      <div class="head"><span class="eyebrow kc k-red">Price per stage, per 60 s reel (US$)</span><h3>Provider comparison</h3></div>
+      <div class="tbl"><table>
+        <thead><tr><th>Stage</th><th>Provider / model</th><th>Pricing basis</th><th class="num">≈ per reel</th><th>Band</th></tr></thead>
+        <tbody>
+          <tr><td rowspan="4"><b>S3 ASR</b></td><td>Whisper large-v3, self-hosted</td><td>GPU seconds</td><td class="num">0.002</td><td><span class="pill k-green">Economy</span></td></tr>
+          <tr><td>Gemini Flash audio</td><td>per audio token</td><td class="num">0.003</td><td><span class="pill k-green">Economy</span></td></tr>
+          <tr><td>OpenAI Whisper API</td><td>~$0.006 / min</td><td class="num">0.006</td><td><span class="pill k-blue">Mid</span></td></tr>
+          <tr><td>ElevenLabs Scribe</td><td>per audio hour, plan</td><td class="num">0.007</td><td><span class="pill k-violet">Premium</span></td></tr>
+          <tr><td rowspan="3"><b>S4 Localise</b></td><td>Claude Haiku 5.5</td><td>tokens, cached glossary</td><td class="num">0.01</td><td><span class="pill k-green">Economy</span></td></tr>
+          <tr><td>Claude Sonnet 5.5</td><td>tokens, cached glossary</td><td class="num">0.03</td><td><span class="pill k-blue">Mid</span></td></tr>
+          <tr><td>Claude Opus 5.5</td><td>tokens, cached glossary</td><td class="num">0.08</td><td><span class="pill k-violet">Premium</span></td></tr>
+          <tr><td rowspan="4"><b>S5 Voice</b></td><td>CosyVoice 2, self-hosted</td><td>GPU seconds</td><td class="num">0.01</td><td><span class="pill k-green">Economy</span></td></tr>
+          <tr><td>Fish Audio API</td><td>per UTF-8 byte</td><td class="num">0.01–0.03</td><td><span class="pill k-green">Economy</span></td></tr>
+          <tr><td>MiniMax Speech (direct / fal / kie)</td><td>per 1k characters</td><td class="num">0.03–0.10</td><td><span class="pill k-blue">Mid</span></td></tr>
+          <tr><td>ElevenLabs (Creator / Pro plan)</td><td>credits per character</td><td class="num">0.10–0.30</td><td><span class="pill k-violet">Premium</span></td></tr>
+          <tr><td rowspan="6"><b>S6 Lip-sync</b><br><span class="muted" style="font-size:.8rem">per minute of <i>face-on</i> footage</span></td><td>LatentSync / MuseTalk (fal, Replicate, or self-host)</td><td>per run / GPU seconds</td><td class="num">0.20–0.60</td><td><span class="pill k-green">Economy</span></td></tr>
+          <tr class="hl"><td><b>kie.ai InfiniteTalk 480p (face crop)</b></td><td>~$0.015 / s</td><td class="num">0.90</td><td><span class="pill k-blue">Mid · default</span></td></tr>
+          <tr><td>Kling lip-sync (kie / fal)</td><td>per 5 s block</td><td class="num">0.50–1.50</td><td><span class="pill k-blue">Mid</span></td></tr>
+          <tr><td>kie.ai InfiniteTalk 720p</td><td>~$0.06 / s</td><td class="num">3.60</td><td><span class="pill k-violet">Premium</span></td></tr>
+          <tr><td>Sync Labs lipsync-2 / 2-pro</td><td>per frame</td><td class="num">2.40–5.00</td><td><span class="pill k-violet">Premium</span></td></tr>
+          <tr><td>Higgsfield Speak (720p)</td><td>14 credits / 5 s, plan</td><td class="num">7–12</td><td><span class="pill k-red">Expensive</span></td></tr>
+          <tr><td rowspan="3"><b>S7 Text removal</b></td><td>Clean masters from video team</td><td>none</td><td class="num">0.00</td><td><span class="pill k-green">Best</span></td></tr>
+          <tr><td>ProPainter, self-hosted GPU (L4/A10)</td><td>~5–10 GPU-min</td><td class="num">0.10–0.40</td><td><span class="pill k-blue">Mid · default</span></td></tr>
+          <tr><td>Aggregator video-erase model</td><td>per second</td><td class="num">0.50–2.00</td><td><span class="pill k-violet">Premium</span></td></tr>
+          <tr><td><b>S2 + S8 Analyse / render</b></td><td>OCR, faces, Remotion/FFmpeg on Modal</td><td>CPU/GPU seconds</td><td class="num">0.03–0.10</td><td><span class="pill k-blue">All</span></td></tr>
+          <tr><td><b>All-in-one</b> (for reference)</td><td>HeyGen Video Translate</td><td>plan credits</td><td class="num">2–6</td><td><span class="pill k-amber">No text removal</span></td></tr>
+        </tbody>
+      </table></div>
+    </div>
+
+    <div class="section">
+      <div class="head"><span class="eyebrow kc k-green">Per-reel totals by tier (60 s reel, 60% face-on footage)</span><h3>Cost and time per video</h3></div>
+      <div class="tbl"><table>
+        <thead><tr><th>Tier</th><th>Stack</th><th class="num">AI US$</th><th class="num">AI RM</th><th class="num">Machine</th><th class="num">Human</th></tr></thead>
+        <tbody>
+          <tr><td><span class="pill k-blue">Economy</span></td><td>Whisper · Haiku · Fish/CosyVoice · no lip-sync · ProPainter</td><td class="num">0.20–0.60</td><td class="num">0.90–2.60</td><td class="num">8–12 min</td><td class="num">12 min</td></tr>
+          <tr class="hl"><td><span class="pill k-green">Standard</span></td><td>Whisper · Sonnet · MiniMax · InfiniteTalk 480p face-crop · ProPainter</td><td class="num">0.70–1.60</td><td class="num">3.10–7.00</td><td class="num">12–20 min</td><td class="num">15 min</td></tr>
+          <tr><td><span class="pill k-violet">Premium</span></td><td>Scribe · Opus · ElevenLabs · Sync 2-pro / InfiniteTalk 720p · erase model + touch-up</td><td class="num">3.50–7.00</td><td class="num">15–31</td><td class="num">15–30 min</td><td class="num">25 min</td></tr>
+          <tr><td><span class="pill k-amber">Ref: human editor</span></td><td>Freelance translate + edit + voice talent</td><td class="num">—</td><td class="num">120–300</td><td class="num">—</td><td class="num">120–240 min</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+
+    <div class="section">
+      <div class="head"><span class="eyebrow kc k-violet">Interactive</span><h3>Project cost calculator</h3><p class="muted">Defaults: about 190 reels in the backlog (assumed: ~8 a month since Dec 2024) and 8 new reels a month. Change anything.</p></div>
+      <div class="card calc">
+        <div class="ctl">
+          <div><span class="eyebrow muted">Tier</span>
+            <div class="seg" role="group" aria-label="Tier"><button type="button" class="k-blue" data-tier="economy" aria-pressed="false">Economy</button><button type="button" class="k-green" data-tier="standard" aria-pressed="true">Standard</button><button type="button" class="k-violet" data-tier="premium" aria-pressed="false">Premium</button></div></div>
+          <label for="nReels"><span class="row"><span>Reels (backlog)</span><output id="oReels">190</output></span><input id="nReels" type="range" min="10" max="400" step="10" value="190"></label>
+          <label for="nMonthly"><span class="row"><span>New reels per month</span><output id="oMonthly">8</output></span><input id="nMonthly" type="range" min="0" max="60" step="1" value="8"></label>
+          <label for="nLen"><span class="row"><span>Average reel length (s)</span><output id="oLen">60</output></span><input id="nLen" type="range" min="20" max="180" step="5" value="60"></label>
+          <label for="nFace"><span class="row"><span>Face-on share of runtime</span><output id="oFace">60%</output></span><input id="nFace" type="range" min="0" max="100" step="5" value="60"></label>
+          <label for="nClean"><span class="row"><span>Reels with clean masters</span><output id="oClean">0%</output></span><input id="nClean" type="range" min="0" max="100" step="10" value="0"></label>
+          <div class="grid" style="grid-template-columns:1fr 1fr;gap:10px">
+            <label for="nFx">US$ → RM<input id="nFx" type="number" step="0.05" value="4.40"></label>
+            <label for="nRate">Staff RM / hour<input id="nRate" type="number" step="1" value="25"></label>
+          </div>
+        </div>
+        <div class="out">
+          <div class="grid g3">
+            <div class="card tint k-green"><div class="stat k-green"><span class="v" id="rPer">—</span><span class="l">all-in per reel (AI + staff)</span></div></div>
+            <div class="card tint k-blue"><div class="stat k-blue"><span class="v" id="rBack">—</span><span class="l">backlog total</span></div></div>
+            <div class="card tint k-violet"><div class="stat k-violet"><span class="v" id="rMonth">—</span><span class="l">monthly run-rate (new reels + fixed)</span></div></div>
+          </div>
+          <div class="bars" id="bars"></div>
+          <p class="muted" style="font-size:.86rem" id="rNote"></p>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid g2">
+      <div class="section">
+        <div class="head"><span class="eyebrow kc k-amber">Fixed monthly costs</span><h3>Subscriptions &amp; infrastructure</h3></div>
+        <div class="tbl"><table style="min-width:420px">
+          <thead><tr><th>Item</th><th class="num">US$ / month</th><th>Needed?</th></tr></thead>
+          <tbody>
+            <tr><td>Modal compute (orchestrator + GPU)</td><td class="num">0–40</td><td>Yes</td></tr>
+            <tr><td>kie.ai / fal.ai credits</td><td class="num">pay-as-you-go</td><td>Yes (top up)</td></tr>
+            <tr><td>Anthropic API</td><td class="num">pay-as-you-go</td><td>Yes</td></tr>
+            <tr><td>MiniMax / Fish Audio</td><td class="num">0–15</td><td>Yes (one)</td></tr>
+            <tr><td>ElevenLabs Creator</td><td class="num">~22</td><td>Premium only</td></tr>
+            <tr><td>Higgsfield Plus</td><td class="num">~47–49</td><td>Optional</td></tr>
+            <tr><td>HeyGen Creator</td><td class="num">~29</td><td>Not needed</td></tr>
+            <tr><td>Remotion licence</td><td class="num">0 or company licence</td><td>Free for small companies; check terms</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+      <div class="section">
+        <div class="head"><span class="eyebrow kc k-blue">One-time setup</span><h3>Build effort</h3></div>
+        <div class="tbl"><table style="min-width:420px">
+          <thead><tr><th>Item</th><th class="num">Effort</th></tr></thead>
+          <tbody>
+            <tr><td>Orchestrator, adapters, tracker sheet</td><td class="num">3–4 days</td></tr>
+            <tr><td>Caption + title + cover templates (L2–L4)</td><td class="num">2 days</td></tr>
+            <tr><td>Glossary + Malaysian-Mandarin style guide</td><td class="num">1 day + reviewer</td></tr>
+            <tr><td>Voice clone + consent + test reads</td><td class="num">0.5 day</td></tr>
+            <tr><td>Bake-off on 3 reels × 3 tiers</td><td class="num">1 day + ~US$30 credits</td></tr>
+            <tr><td>Pilot on 10 reels + tuning</td><td class="num">2 days</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 09 ROADMAP ============ -->
+<section class="chapter" id="roadmap" data-title="Roadmap" data-c="var(--blue)" style="--c1:#2360e0;--c2:#7136e0" hidden>
+  <div class="banner"><div class="wrap">
+    <span class="chap-no">09</span>
+    <span class="eyebrow">Chapter 09 · Execution plan</span>
+    <h2>Roadmap, KPIs and risks</h2>
+    <p>From today to a self-running line, with measurable checkpoints and the risks to watch.</p>
+  </div></div>
+  <div class="wrap stack">
+
+    <div class="tl">
+      <div class="ph k-blue"><div class="wk">Week 0</div><div class="ln"><i></i></div><div class="cd card"><span class="tag">Phase 0 · Prep</span><h4>Assets &amp; accounts</h4><ul class="clean"><li>Finish the Drive upload; run the auto-audit (real backlog count, lengths, face %)</li><li>Ask the video team for clean masters / project files</li><li>Presenter consent form for voice + face</li><li>Open accounts: Anthropic, kie.ai, fal.ai, MiniMax/Fish, Modal</li></ul></div></div>
+      <div class="ph k-violet"><div class="wk">Week 1</div><div class="ln"><i></i></div><div class="cd card"><span class="tag">Phase 1 · Bake-off</span><h4>Pick the engines with evidence</h4><ul class="clean"><li>3 reels (talking head / B-roll heavy / two speakers) × 3 tiers</li><li>Blind rating by a Mandarin speaker: voice, Malaysian tone, sync, text cleanliness</li><li>Measured cost and time per reel → final tier presets</li><li>Includes promptedit.com and Higgsfield as candidates</li></ul></div></div>
+      <div class="ph k-amber"><div class="wk">Week 2</div><div class="ln"><i></i></div><div class="cd card"><span class="tag">Phase 2 · Build</span><h4>Pipeline + templates</h4><ul class="clean"><li>Orchestrator, adapters, tracker, review tab</li><li>Chinese templates for L2 / L3 / L4 + cover</li><li>Glossary v1 + style guide</li></ul></div></div>
+      <div class="ph k-green"><div class="wk">Week 3</div><div class="ln"><i></i></div><div class="cd card"><span class="tag">Phase 3 · Pilot</span><h4>10 reels end to end</h4><ul class="clean"><li>Post 5 on RedNote; watch saves, completion and comments</li><li>Tune prompts, thresholds and templates from Fix codes</li><li>Go / no-go on the full backlog</li></ul></div></div>
+      <div class="ph k-pink"><div class="wk">Week 4+</div><div class="ln"><i></i></div><div class="cd card"><span class="tag">Phase 4 · Production</span><h4>Backlog + live mode</h4><ul class="clean"><li>Backlog in nightly batches of 20 (~2 weeks for ~190 reels)</li><li>New reels auto-processed on upload</li><li>Posting at 1–2 per day → ~3–6 months of RedNote content from the backlog alone</li></ul></div></div>
+    </div>
+
+    <div class="grid g2">
+      <div class="section">
+        <div class="head"><span class="eyebrow kc k-green">KPIs</span><h3>What we measure</h3></div>
+        <div class="tbl"><table style="min-width:420px">
+          <thead><tr><th>Metric</th><th>Target</th></tr></thead>
+          <tbody>
+            <tr><td>First-pass QA approval rate</td><td>≥ 80% by week 4</td></tr>
+            <tr><td>Human minutes per reel</td><td>≤ 15 (Standard)</td></tr>
+            <tr><td>AI cost per reel</td><td>≤ US$1.60 (Standard)</td></tr>
+            <tr><td>Upload → ready for QA</td><td>≤ 2 h (live mode)</td></tr>
+            <tr><td>RedNote: saves + comments per note</td><td>Baseline in pilot, +20% by month 3</td></tr>
+            <tr><td>Enquiries mentioning RedNote</td><td>Track at counter / WhatsApp</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+      <div class="section">
+        <div class="head"><span class="eyebrow kc k-red">Risks</span><h3>And how they are handled</h3></div>
+        <div class="tbl"><table style="min-width:420px">
+          <thead><tr><th>Risk</th><th>Mitigation</th></tr></thead>
+          <tbody>
+            <tr><td>Inpaint smudges on logos and hands</td><td>Clean masters; temporal inpainting; QA check item</td></tr>
+            <tr><td>Mandarin sounds "machine" or mainland</td><td>Glossary, style guide, G1 review, MiniMax/Fish voices</td></tr>
+            <tr><td>Lip-sync uncanny on fast head moves</td><td>Per-shot routing; skip lip-sync on type B shots</td></tr>
+            <tr><td>RedNote reach limits / AI labelling</td><td>Always declare AI content; human posting; steady cadence</td></tr>
+            <tr><td>Provider price changes</td><td>Adapters + monthly bake-off</td></tr>
+            <tr><td>Consent and likeness</td><td>Signed consent; kill-switch in SOP</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <div class="callout k-green"><span class="ic">✓</span><div><h4>Decisions needed from you to start Phase 0</h4><ol class="steps k-green"><li>Can the video team provide clean masters or project files?</li><li>Is the presenter OK to sign voice + face consent?</li><li>Which tier is the default: Standard (recommended) or Economy for the backlog?</li><li>Who is the Mandarin reviewer and who posts?</li><li>Go-ahead to open the provider accounts listed in Chapter 07.</li></ol></div></div>
+  </div>
+</section>
+<div class="wrap"><nav class="pager" id="pager" aria-label="Previous and next chapter"></nav></div>
+</main>
+
+<script>
+(function(){
+  var chapters=[].slice.call(document.querySelectorAll('.chapter'));
+  var nav=document.getElementById('nav'), toc=document.getElementById('toc'), pager=document.getElementById('pager');
+  var blurbs={overview:'Brief, recommendation, headline numbers',audit:'Layers, shot types, source quality',strategy:'Options compared, tiers, face-crop trick',workflow:'12 steps with inputs, engines, gates',automation:'Architecture, states, folders, hosting',sop:'Roles, checklists, posting, escalation',tools:'Skills, connectors, providers',costing:'Price tables, tiers, live calculator',roadmap:'Phases, KPIs, risks, decisions'};
+  var kmap={overview:'k-red',audit:'k-blue',strategy:'k-violet',workflow:'k-amber',automation:'k-teal',sop:'k-green',tools:'k-pink',costing:'k-red',roadmap:'k-blue'};
+  chapters.forEach(function(c,i){
+    var a=document.createElement('a'); a.href='#'+c.id; a.style.setProperty('--c',c.dataset.c);
+    a.innerHTML='<span class="n">'+String(i+1).padStart(2,'0')+'</span>'+c.dataset.title; nav.appendChild(a);
+    if(i>0){var t=document.createElement('a'); t.href='#'+c.id; t.className='card tint '+kmap[c.id]; t.style.textDecoration='none'; t.style.color='inherit';
+      t.innerHTML='<span class="tag">'+String(i+1).padStart(2,'0')+'</span><h4>'+c.dataset.title+'</h4><p class="muted">'+blurbs[c.id]+'</p>'; toc.appendChild(t);}
+  });
+  var first=true;
+  function show(){
+    var id=(location.hash||'#overview').slice(1); var idx=chapters.findIndex(function(c){return c.id===id}); if(idx<0)idx=0;
+    chapters.forEach(function(c,i){c.hidden=i!==idx});
+    [].forEach.call(nav.children,function(a,i){if(i===idx){a.setAttribute('aria-current','page');nav.scrollLeft=a.offsetLeft-nav.offsetLeft-(nav.clientWidth-a.offsetWidth)/2}else a.removeAttribute('aria-current')});
+    var p=chapters[idx-1], n=chapters[idx+1]; pager.innerHTML='';
+    pager.insertAdjacentHTML('beforeend',p?'<a href="#'+p.id+'"><small>← Previous</small>'+p.dataset.title+'</a>':'<span></span>');
+    if(n)pager.insertAdjacentHTML('beforeend','<a href="#'+n.id+'" style="text-align:right"><small>Next →</small>'+n.dataset.title+'</a>');
+    if(!first)window.scrollTo(0,0); first=false;
+  }
+  window.addEventListener('hashchange',show); show();
+
+  // ---- calculator: mid-range US$ per minute of runtime ----
+  var T={
+    economy:{asr:0.002,llm:0.01,tts:0.02,ls:0,inp:0.25,rend:0.05,human:12,fixed:15},
+    standard:{asr:0.006,llm:0.03,tts:0.06,ls:0.90,inp:0.25,rend:0.07,human:15,fixed:40},
+    premium:{asr:0.007,llm:0.08,tts:0.20,ls:4.20,inp:1.25,rend:0.10,human:25,fixed:70}
+  };
+  var tier='standard';
+  var $=function(id){return document.getElementById(id)};
+  function money(v){return 'RM '+(v>=1000?Math.round(v).toLocaleString('en-MY'):v.toFixed(v<10?2:0))}
+  function calc(){
+    var n=+$('nReels').value, m=+$('nMonthly').value, len=+$('nLen').value/60, face=+$('nFace').value/100, clean=+$('nClean').value/100;
+    var fx=parseFloat($('nFx').value)||4.4, rate=parseFloat($('nRate').value)||0, t=T[tier];
+    $('oReels').textContent=n; $('oMonthly').textContent=m; $('oLen').textContent=Math.round(len*60); $('oFace').textContent=Math.round(face*100)+'%'; $('oClean').textContent=Math.round(clean*100)+'%';
+    var parts={'Transcribe':t.asr*len,'Localise':t.llm,'Voice':t.tts*len,'Lip-sync':t.ls*len*face,'Text removal':t.inp*len*(1-clean),'Analyse+render':t.rend*len};
+    var aiUsd=0,k; for(k in parts)aiUsd+=parts[k];
+    var humanMin=t.human*Math.max(.6,len)*(1-0.15*clean);
+    var staff=humanMin/60*rate, per=aiUsd*fx+staff;
+    $('rPer').textContent=money(per); $('rBack').textContent=money(per*n); $('rMonth').textContent=money(per*m+t.fixed*fx);
+    var mx=staff; for(k in parts)mx=Math.max(mx,parts[k]*fx);
+    var cols={'Transcribe':'var(--violet)','Localise':'var(--amber)','Voice':'var(--teal)','Lip-sync':'var(--blue)','Text removal':'var(--red)','Analyse+render':'var(--pink)'};
+    var h=''; for(k in parts){var v=parts[k]*fx; h+='<div class="bar"><span>'+k+'</span><div class="tr"><div class="fl" style="width:'+(mx?v/mx*100:0)+'%;background:'+cols[k]+'"></div></div><span class="vv">'+money(v)+'</span></div>'}
+    h+='<div class="bar"><span>Staff time</span><div class="tr"><div class="fl" style="width:'+(mx?staff/mx*100:0)+'%;background:var(--green)"></div></div><span class="vv">'+money(staff)+'</span></div>';
+    $('bars').innerHTML=h;
+    $('rNote').textContent='Per reel: AI '+money(aiUsd*fx)+' (US$'+aiUsd.toFixed(2)+') + '+Math.round(humanMin)+' staff minutes. Backlog staff time ≈ '+Math.round(humanMin*n/60)+' h. Fixed monthly ≈ US$'+t.fixed+'. Mid-range estimates; replaced by measured values after the bake-off.';
+  }
+  [].forEach.call(document.querySelectorAll('.seg button'),function(b){b.addEventListener('click',function(){tier=b.dataset.tier;[].forEach.call(document.querySelectorAll('.seg button'),function(x){x.setAttribute('aria-pressed',x===b?'true':'false')});calc()})});
+  ['nReels','nMonthly','nLen','nFace','nClean','nFx','nRate'].forEach(function(id){$(id).addEventListener('input',calc)});
+  calc();
+})();
+</script>
