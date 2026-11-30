@@ -1,110 +1,63 @@
 # Production Workflow
 
-How one Malay reel becomes a Malaysian-Mandarin reel. This is designed for ~186 reels, so every step is either scripted or a short human gate.
-
-## Production decisions (Claude's call)
-
-| Question | Decision | Why |
-|---|---|---|
-| Lip sync? | **Yes, but only on shots where the presenter's face is talking.** B-roll, hands and product shots stay untouched. | Mandarin timing differs from Malay. Unsynced mouths look obviously dubbed. Syncing only face shots cuts lip-sync spend by about 40–60%. |
-| Lip-sync engine | **Primary: kie.ai → Volcengine video-to-video lip sync** (built for dubbing real footage, pay-as-you-go API). **Benchmarks in the pilot:** sync.so lipsync-2-pro (quality reference), Higgsfield Lipsync Studio (Kling Lipsync / Sync), kie.ai InfiniteTalk. | Cheapest per second with an API we can batch. The pilot picks the winner on a blind side-by-side. |
-| Voice | **Path A: presenter records Mandarin himself** (preferred). **Path B: voice clone** → primary **Fish Audio S2.1 Pro**. Pilot alternatives: **MiniMax Speech 2.8**, **IndexTTS-2 / CosyVoice** (open source, hosted on SiliconFlow or self-hosted). | A real Malaysian-Mandarin speaker beats any TTS accent. Fish S2.1 led a recent Mandarin benchmark, clones from about 15 s of audio and costs almost nothing per reel. |
-| Script | **Localized, not translated.** Claude drafts, a native Malaysian-Chinese staff member approves. | Particles (啦/咯/嘛), local terms, RM pricing, code-switching (brand and model names stay in English). |
-| Subtitles | Simplified Chinese, burned in, PhoneLab caption style. | Malaysian Chinese read simplified. TikTok viewers watch muted. |
-| Stickers/titles | Erase the original text, then re-render in Chinese with matching style (black banner + red stripe, white heavy outlined type). | Keeps the brand look. Font: Noto Sans SC / Source Han Sans Heavy (OFL, free for commercial use). |
-| Quality bar | At phone size in the TikTok feed, a native viewer shouldn't notice it was dubbed. No leftover Malay text. Audio at -14 LUFS. | |
-
-**Not used (per direction):** HeyGen, ElevenLabs.
+Summary of the playbook's pipeline (Chapters 04–07), with engine choices updated 2026-11-30: **no HeyGen or ElevenLabs**. Prefer kie.ai, Fish Audio, Higgsfield and similar.
 
 ## Pipeline
 
 ```
-Drive (Edited Videos)
-   │  0. Sync locally
-   ▼
-1. Ingest & catalogue ──► catalogue.csv (topic, duration, face-time, text density)
-2. Split audio ─────────► vocals.wav + music_sfx.wav
-3. Transcribe Malay ────► timed transcript (word-level)
-4. Map on-screen text ──► text boxes + timing (subs / stickers / logo)
-5. Localize script ─────► script_zh.md (timed, char-budgeted)
-6. ★ Native review gate
-7. Voice ───────────────► zh_vo.wav (Path A recording / Path B Fish Audio clone)
-8. Lip sync face shots ─► face segments re-rendered (kie.ai Volcengine)
-9. Clean plate ─────────► video with Malay text removed
-10. Rebuild graphics ───► Chinese subs + stickers (templated)
-11. Mix ────────────────► zh voice + original music/SFX, -14 LUFS
-12. Render & QC ────────► auto checks + ★ human final watch
-13. Deliver ────────────► Drive /ZH folder + posting sheet
+S1 Ingest ─ S2 Analyse ─ S3 Transcribe ─ S4 Localise ─ ★G1 Script review
+   ─ S5 Voice ─ S6 Lip-sync ─ S7 Clean plate ─ S8 Re-caption ─ S9 Package
+   ─ ★G2 Final QA ─ S10 Publish (manual, RedNote Creator Centre)
 ```
 
-### Step details
-
-| # | Step | Tool / engine | Runs on | Human? |
-|---|---|---|---|---|
-| 0 | Sync shared drive locally | Google Drive for desktop (or `rclone`) | PC | one-time |
-| 1 | Walk folders, pick latest `.mp4`, probe duration/fps, extract keyframes, tag topic | Python + `ffmpeg`/`ffprobe`, Claude vision | PC | — |
-| 2 | Separate voice from music/SFX | Demucs `htdemucs` (free) | PC (CPU ok) | — |
-| 3 | Malay transcript with word timestamps | WhisperX (free, local). Fallback: Fish Audio ASR (~US$0.36/hr) | PC / API | — |
-| 4 | Detect burned-in text, classify subtitle / sticker / logo | PaddleOCR + Claude vision | PC | — |
-| 5 | Malaysian-Mandarin script, timed to each segment (±10% duration), glossary-driven. Sticker text translated | Claude (glossary in `glossary.md`) | Claude | — |
-| 6 | **Script approval** | Google Sheet: original / ZH / notes | — | **Native reviewer, 10–15 min** |
-| 7A | Presenter records per-line VO with timing guide | Phone + lav mic, quiet room | — | Presenter, ~10 min/reel (batched) |
-| 7B | Clone presenter voice once, then TTS per line, time-fit (atempo ±8%) | **Fish Audio S2.1 Pro** API (alt: MiniMax Speech 2.8, IndexTTS-2) | API | — |
-| 8 | Find talking-face shots, lip-sync only those | PySceneDetect + face detection → **kie.ai Volcengine video-to-video lip sync** (alt: sync.so lipsync-2-pro, Higgsfield Lipsync Studio) | API | — |
-| 9 | Remove Malay subs/stickers. Solid banners get repainted, complex backgrounds get inpainted | `video-subtitle-remover` (ProPainter/LaMa) on cloud GPU. Alt: kie.ai / promptedit-listed video edit models (Kling / ByteDance object removal) for hard shots | Cloud GPU (RunPod), since the PC has no NVIDIA GPU | — |
-| 10 | Render Chinese subs + stickers in PhoneLab style | Remotion templates (or ASS subtitles via `ffmpeg` for simple reels) | PC | — |
-| 11 | Mix VO + music/SFX, loudness -14 LUFS | `ffmpeg` (loudnorm) | PC | — |
-| 12 | Automated QC: duration, loudness, OCR finds no Latin leftovers, A/V sync. Claude vision spot-check | `ffmpeg`, PaddleOCR, Claude | PC | **Editor final watch, 10–20 min** |
-| 13 | Upload `_zh.mp4`, cover, `.srt`, script to Drive, update posting sheet | Drive desktop | PC | — |
-
-**Shortcut if the editable CapCut/Premiere projects exist:** skip step 9 and most of step 10. Swap the text layers in the project and export. That is cleaner and cheaper, so ask the editor first.
-
-## Third-party services
-
-| Service | Used for | Billing | Verdict |
+| Stage | What | Engine (Standard tier) | Gate |
 |---|---|---|---|
-| **kie.ai** | Lip sync (Volcengine v2v ~US$0.04/s; InfiniteTalk 720p ~US$0.06/s). Also gateway to Kling/ByteDance video-edit models | Credits ~US$0.005 each, **no subscription, failed tasks not charged** | **Primary lip-sync route** |
-| **Fish Audio** | Voice clone + Mandarin TTS (S2.1 Pro ~US$15 per 1M UTF-8 bytes), ASR | Pay-as-you-go API. Paid plan for commercial rights | **Primary voice (Path B)** |
-| **Higgsfield** | Lipsync Studio (Kling Lipsync, Sync, Speak), translate + voice track | Monthly credit plans (~US$19–129/mo, sources conflict) | Pilot benchmark. UI-driven, so weaker for 186-reel batch automation |
-| **sync.so** | lipsync-2-pro (~US$0.067–0.083/s) | Plan + usage | Quality reference in the pilot. Fallback if kie.ai quality falls short |
-| **MiniMax Speech 2.8** | Mandarin TTS + cloning (~US$60–100 per 1M chars, ~US$1.50 per clone) | API | Voice alternative |
-| **SiliconFlow** | Hosted IndexTTS-2 / CosyVoice (~US$7.15 per 1M bytes) | API | Voice alternative (open models) |
-| **promptedit.com** | Template hub + Premiere Pro plugin (MOGRTs, SFX, LUTs) listing third-party AI video models | Account | **Not a dubbing engine.** Useful only if the editor works in Premiere and wants sticker templates |
-| **RunPod** (or similar) | GPU for text inpainting | Pay-as-you-go | Needed (no local NVIDIA GPU) |
-| **Google Drive for desktop** | Local access to source + delivery | Existing Workspace | Needed |
+| S1 Ingest | Masters dropped in `01_INBOX`, hashed, job ID, tracker row | Drive change feed + ffprobe | Reject < 8 Mbps or TikTok watermark → `NEED_MASTER` |
+| S2 Analyse | Shots, shot type A–F, face %, text layers L1–L5 | PySceneDetect, MediaPipe, PaddleOCR, Claude vision | OCR conf < 0.7 → flagged for G1 |
+| S3 Transcribe | Voice/music split, Malay ASR with word times + speakers | Demucs, Whisper large-v3 (self-host) | WPS outside 1.5–4.5 → re-run |
+| S4 Localise | MY-Mandarin script timed to slots (±10%), caption set, RedNote title/body/tags | Claude Sonnet 5.5, cached glossary + style guide | — |
+| **G1** | Mandarin reviewer approves script (5–8 min) | Review tab in tracker sheet | Wrong price/warranty claim = hard block |
+| S5 Voice | Presenter's Mandarin voice, fitted per segment, mixed over music bed at -14 LUFS | **Fish Audio S2.1 Pro** clone (alt: MiniMax Speech 2.8; Economy: CosyVoice/IndexTTS-2). Or the presenter self-records | Stretch > ±12% → back to S4 |
+| S6 Lip-sync | Type A shots only: crop face → lip-sync crop → feather-blend into 1080p | **kie.ai InfiniteTalk 480p on face crop** (~US$0.015/s). Alt: kie.ai Volcengine v2v lip sync (~US$0.04/s), LatentSync (fal). Premium: InfiniteTalk 720p / sync.so lipsync-2-pro | SyncNet score low → retry that shot at higher tier |
+| S7 Clean plate | Mask text glyphs + shadow, temporal inpaint. Skip opaque L2 cards | ProPainter on cloud GPU (Modal/RunPod) | 0 Latin chars left in old text boxes |
+| S8 Re-caption | Chinese layers in PhoneLab style (L2 title, L3 typewriter, L4 word-pop) | Remotion templates. Noto Sans SC Black / Alibaba PuHuiTi Heavy | Keep the bottom 18% clear (RedNote UI) |
+| S9 Package | 3:4 cover (1080×1440), ≤20-char title, 150–400-char body, 5–8 hashtags, AI declaration | Claude + Remotion | No phone numbers/URLs in the body |
+| **G2** | Final QA (5–10 min), checklist; Fix codes VOICE/SYNC/RESIDUE/CAPTION/COVER re-run only that stage | Tracker | — |
+| S10 Publish | Manual upload, scheduled 1–2/day, AI declaration on, log URL | RedNote Creator Centre | No posting bots |
 
-Open-source (free): ffmpeg, Demucs, WhisperX, PaddleOCR, PySceneDetect, video-subtitle-remover, Remotion (free for small companies, so check the licence threshold), Noto Sans SC.
+**Shot routing:** A frontal talking (lip-sync) · B small/side face (dub, no sync) · C B-roll (VO continues) · D screen recording (keep UI text) · E full-screen text (rebuild template) · F second speaker (own clone or subtitles).
 
-## Claude Code skills / plugins used
+## Tiers
 
-| Skill / plugin | Role |
-|---|---|
-| `ecc:video-editing` | ffmpeg pipeline, cutting, mixing, rendering |
-| `ecc:remotion-video-creation` | Chinese sticker/subtitle templates |
-| `ecc:fal-ai-media` | Fallback gateway for lip-sync models |
-| `claude-in-chrome` | Drive browsing; Higgsfield UI benchmark runs |
-| Higgsfield MCP connector (already in this Claude setup, needs auth) | Optional: drive Higgsfield from Claude |
-| Google Drive connector | Direct Drive access once its OAuth issue is fixed |
-| `superpowers:writing-plans` / `ecc:verification-loop` | Pipeline build plan + QC loop |
-| Claude (vision + language) | Topic tagging, text classification, localization, frame QC |
+| Tier | Voice | Lip-sync | Text removal | Use for |
+|---|---|---|---|---|
+| Economy | Fish Audio / CosyVoice | none | ProPainter | Backlog, B-roll-heavy, evergreen |
+| **Standard** (default) | Fish Audio (or MiniMax) clone | InfiniteTalk 480p face-crop | ProPainter | Most reels |
+| Premium | Best voice from bake-off | InfiniteTalk 720p / sync.so lipsync-2-pro, all face shots | + manual touch-up | Flagship / campaign |
 
-## Pilot test matrix (5 reels)
+## Providers (updated)
 
-| Test | Candidates | Judged by |
+| Provider | Role | Status |
 |---|---|---|
-| Voice | Presenter's own recording · Fish S2.1 clone · MiniMax 2.8 clone · IndexTTS-2 clone | Blind listen by 3 Malaysian-Chinese staff: "sounds local?", "sounds like him?" |
-| Lip sync | kie.ai Volcengine · sync.so lipsync-2-pro · Higgsfield (Kling Lipsync) | Side-by-side on phone, cost per second |
-| Text removal | video-subtitle-remover · kie.ai/ByteDance edit model | Artifacts at phone size |
+| **kie.ai** | Default lip-sync (InfiniteTalk 480p/720p, Volcengine v2v), access to Kling/ByteDance edit models. Pay-as-you-go, failed tasks free | Primary |
+| **Fish Audio** | Voice clone + Mandarin TTS (S2.1 Pro ~US$15/1M bytes ≈ US$0.01/reel); led a recent Mandarin TTS benchmark | Primary voice |
+| MiniMax Speech 2.8 | Voice alternative | Bake-off |
+| Higgsfield | UI creator studio (Speak/Lipsync Studio), monthly credits | Manual hero pieces only |
+| promptedit.com | Template hub + Premiere plugin listing third-party models. Not a dubbing engine | Only if the editor works in Premiere |
+| fal.ai | LatentSync / alternate lip-sync + erase models | Fallback |
+| Modal (or RunPod) | Orchestrator + GPU stages (ProPainter, OCR) | Hosting |
+| sync.so | Premium lip-sync reference | Optional |
+| ~~HeyGen, ElevenLabs~~ | — | Dropped per direction |
 
-## Risks
+Open-source: Whisper, Demucs, PaddleOCR, MediaPipe, ProPainter, CosyVoice 2, LatentSync/MuseTalk, PySceneDetect, Remotion.
 
-| Risk | Mitigation |
-|---|---|
-| TTS sounds mainland, not Malaysian | Prefer Path A. Otherwise, localized wording + native review + blind listening test |
-| Cheaper lip sync (kie.ai) visibly worse than sync.so | Pilot decides. Budget shows both |
-| Aggregator dependency (kie.ai availability/terms) | Same models are reachable via fal.ai / direct vendors; the pipeline abstracts the provider |
-| Mandarin lines longer or shorter than Malay | Char budget per segment, light time-stretch, trim B-roll by a few frames |
-| Inpainting artifacts on busy backgrounds | Repaint solid banners instead. AI edit model or manual CapCut fix for the few bad shots |
-| Voice-clone consent / likeness | Written consent from the presenter before any cloning |
-| Outdated prices/promos in old reels | Reviewer flags them in step 6 |
-| Music licensing | Reels reuse TikTok library tracks. Repost on TikTok only unless the tracks are cleared |
+## Claude skills used
+
+`ecc:video-editing` · `ecc:remotion-video-creation` · `ecc:fal-ai-media` · `ecc:videodb` · `ecc:cost-aware-llm-pipeline` · `ecc:prompt-caching-strategy` · `ecc:brand-voice` · `searchfit-seo:content-translation` · `ecc:content-engine` · `loop` / `ecc:continuous-agent-loop` · `anthropic-skills:xlsx` · `ecc:verification-loop` · `claude-in-chrome` (Drive/Higgsfield while connectors are down)
+
+## Drive layout for production
+
+```
+01_INBOX/  02_WORK/<job>/  03_REVIEW/  04_READY/  05_POSTED/  00_SYSTEM/ (glossary, style guide, voices, templates, consent)
+```
+Job status: `QUEUED → ANALYSING → SCRIPT_READY → SCRIPT_APPROVED → RENDERING → QA_READY → APPROVED → SCHEDULED → POSTED` (+ `NEED_MASTER`, `FIX_REQUESTED`, `FAILED`, `BUDGET_HOLD`).

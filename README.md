@@ -1,67 +1,68 @@
-# PhoneLab Video Repurposing: Malay → Malaysian-Mandarin
+# PhoneLab Video Repurposing: Malay TikTok → Malaysian-Mandarin RedNote
 
 > Project overview and single source of truth. Last updated: 2026-11-30.
-> Status: **Planning. Awaiting scope confirmation (see [Open decisions](#open-decisions)).**
+> Status: **Planning. Awaiting Phase-0 decisions (see [Open decisions](#open-decisions)).**
+
+## Canonical design doc
+
+**PhoneLab RedNote Repurposing Playbook** (24 Nov 2026, 9 chapters: overview, asset audit, strategy, workflow, automation, SOPs, tooling, costing, roadmap).
+Location: Google Drive → *Shared with me* → `02_PhoneLab / VidRepurposing / PhoneLab RedNote Repurposing Playbook.html`
+(folder `1ki0iY0xP_dl3LcwTriMW4QPobpehTdtl`, opens under the second Google account, `/u/1/`).
+The same folder holds `fish-audio-claude-kit-1118.zip` (not yet reviewed).
+
+This repo summarises the playbook, adds the verified source inventory, and tracks changes. If the two disagree, the playbook wins unless this README says otherwise.
 
 ## What this project is
 
-PhoneLab has 2 years of short-form reels (Dec 2024 to Nov 2026) that were scripted, shot and edited **for the Malay-speaking market on TikTok**. The spoken dialogue, burned-in subtitles and on-screen stickers/titles all target that audience.
+PhoneLab has 2 years of short-form reels (Dec 2024 to Nov 2026). An external video team scripted, shot and edited them **for the Malay-speaking market on TikTok**: Malay speech, English/Malay burned-in captions, title cards and stickers.
 
-**Goal:** take the existing reels and rebuild each one as a **Malaysian-Mandarin** version for Chinese-speaking Malaysians on TikTok. We **reuse the same footage** and replace the language layer:
+**Goal:** reuse the same footage and rebuild each reel as a **Malaysian-Mandarin** post for **Xiaohongshu (RedNote)**:
 
-| Layer | Original (Malay market) | Rebuilt (Mandarin market) |
+| Layer | Original (Malay TikTok) | Rebuilt (Mandarin RedNote) |
 |---|---|---|
-| Spoken dialogue | Malay voice-over / talking head | Malaysian-Mandarin dub (presenter's own recording, or a Fish Audio clone of his voice) |
-| Mouth movement | Matches Malay | Lip-synced to Mandarin on face shots |
-| Subtitles (burned in) | Malay | Simplified Chinese (Malaysia uses simplified) |
-| Stickers / titles / callouts | Malay / English text | Chinese text, same visual style |
-| Music / SFX / B-roll | — | Kept as-is |
+| Speech | Bahasa Melayu | Malaysian Mandarin, in the presenter's own voice (self-recorded, or a consented clone) |
+| Mouth | Matches Malay | Lip-synced on frontal talking shots only |
+| L1 Logo bug | PhoneLab™ top-left | Kept |
+| L2 Title card (opaque black box, red bars) | English | Rebuilt from a Chinese template (no inpainting) |
+| L3 Typewriter question card | English | Inpainted, re-typed in Chinese with the same cursor animation |
+| L4 Word-pop subtitles | English caps | Inpainted, re-captioned 4–8 Chinese chars per pop |
+| L5 Emoji / stickers | — | Kept, re-placed if they overlap new text |
+| Music / B-roll | — | Kept |
+| Packaging | TikTok caption | RedNote 3:4 cover, ≤20-char title, body, hashtags, AI-content declaration |
 
-The **script is localized, not literally translated**. It uses Malaysian-Mandarin vocabulary and tone (e.g. 啦/咯 particles, local terms, RM pricing), and gets a native review before anything is voiced.
-
-Production approach, tools and quality bar: Claude's call, documented in [docs/WORKFLOW.md](docs/WORKFLOW.md).
+Note: on-screen text is **English while the speech is Malay**, so two sources get localized: ASR (audio) and OCR (on-screen text).
+The script is **localized, not translated**: Malaysian-Mandarin wording (e.g. 屏幕爆了, 充不到电, 来我们店看看咯), RM prices, model names in English. A Mandarin reviewer approves it.
 
 ## Source material
 
-- **Google Drive:** shared drive **"Video Repurposing" → "Edited Videos"** (folder ID `1HK_RYSRu0XU3eA6DCmwXdXC9vlefolQF`)
-- 24 monthly folders × 8 reels (9 in Mar 2026 and Oct 2026) = **194 reels**
-- **186 have a finished `.mp4`**. 8 have only a cover image (see [docs/INVENTORY.md](docs/INVENTORY.md))
-- Each reel folder: cover `.jpg` + vertical 9:16 `.mp4`
-- Two landscape "TV Size" compilations (out of scope unless requested)
+- Shared drive **"Video Repurposing" → "Edited Videos"** (`1HK_RYSRu0XU3eA6DCmwXdXC9vlefolQF`)
+- 24 monthly folders, **194 reels, 186 with a finished `.mp4`** (see [docs/INVENTORY.md](docs/INVENTORY.md))
+- Note: the playbook's pipeline expects **masters ≥ 8 Mbps**. Check that these Drive files are masters (1125×2000) and not TikTok re-downloads.
 
 ## Documents
 
 | Doc | Contents |
 |---|---|
-| [docs/WORKFLOW.md](docs/WORKFLOW.md) | End-to-end pipeline, tools, engines, third parties, Claude skills used |
-| [docs/COSTING.md](docs/COSTING.md) | Setup cost, per-video cost (time + money), full-batch estimate |
+| Playbook (Drive) | Full design: layer map, shot routing A–F, 12-stage pipeline, automation, SOPs, tooling, costing calculator, roadmap |
+| [docs/WORKFLOW.md](docs/WORKFLOW.md) | Pipeline summary + engine choices (kie.ai, Fish Audio, etc.) |
+| [docs/COSTING.md](docs/COSTING.md) | Tiered per-reel cost, batch cost, timeline |
 | [docs/INVENTORY.md](docs/INVENTORY.md) | Drive structure, missing files, naming quirks |
 
 ## Open decisions
 
-These must be answered before the pilot. They change the workflow and the cost.
+1. **Clean masters.** Can the video team supply text-free exports or CapCut/Premiere project files? This is the biggest cost lever, because it removes the text-erasing stage.
+2. **Voice and face consent.** Will the presenter sign? Can he record the Mandarin himself instead of cloning?
+3. **Default tier.** Standard (recommended) or Economy for the backlog?
+4. **People.** Who is the Mandarin reviewer (G1/G2), and who posts on RedNote?
+5. **Accounts.** Go-ahead to open kie.ai, Fish Audio (or MiniMax), fal.ai and Modal.
+6. **Outdated content.** Should old prices and promos be updated during localization?
 
-1. **Voice source.** Can the presenter record the Mandarin lines himself (best authenticity), or do we AI-clone his voice (needs his **written consent**), or use a stock Mandarin voice?
-2. **Editable project files.** Do the CapCut/Premiere project files still exist? If yes, we swap text in the project instead of erasing burned-in text from the final video. That is cleaner and cheaper.
-3. **Subtitle style.** Chinese only, or bilingual (Chinese + Malay/English)?
-4. **Scope and order.** All 186, or a pilot of 5, then top performers first?
-5. **Posting target.** Same TikTok account or a new Chinese-market account? (This affects end cards and CTAs.)
-6. **Outdated content.** Older reels may show old prices or promos. Should the script be updated during localization?
+## Roadmap (from playbook)
 
-## Milestones
-
-| # | Milestone | Exit criteria |
+| Week | Phase | Exit |
 |---|---|---|
-| M0 | Scope confirmed | Open decisions answered |
-| M1 | Access & ingest | Drive synced locally, inventory/catalogue generated |
-| M2 | Pilot (5 reels) | 5 finished Mandarin reels approved by PhoneLab, per-video cost measured |
-| M3 | Template lock | Sticker/subtitle templates, voice settings, glossary frozen |
-| M4 | Batch production | All in-scope reels delivered in weekly batches |
-| M5 | Handover | Deliverables on Drive, posting schedule, runbook |
-
-## Deliverables per reel
-
-- `<month>/<reel>/ZH/<name>_zh.mp4`: 1080×1920, ready for TikTok
-- `<name>_zh.jpg`: localized cover
-- `<name>_zh.srt`: subtitle file (also burned in)
-- `<name>_script.md`: Malay transcript → Mandarin script, with reviewer sign-off
+| 0 | Prep: audit, clean masters, consent, accounts | Decisions answered |
+| 1 | Bake-off: 3 reels × 3 tiers, blind rating | Engines + tier presets chosen on evidence |
+| 2 | Build: orchestrator, adapters, tracker, Chinese templates, glossary | Pipeline runs end-to-end |
+| 3 | Pilot: 10 reels, post 5 on RedNote | Go / no-go |
+| 4+ | Production: nightly batches of 20; live mode for new reels | Backlog cleared in ~2 weeks; posting 1–2/day |
