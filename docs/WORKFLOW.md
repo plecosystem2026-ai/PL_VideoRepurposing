@@ -2,6 +2,11 @@
 
 Summary of the playbook's pipeline (Chapters 04–07), with engine choices updated 2026-11-30: **no HeyGen or ElevenLabs**. Prefer kie.ai, Fish Audio, Higgsfield and similar.
 
+## Language rule
+
+**All production output is in Simplified Chinese (简体中文):** scripts, burned-in subtitles, stickers and title cards, covers, RedNote titles, body and hashtags, the glossary, and Fish Audio scripts and emotion tags (e.g. `[压低声音，像在讲秘密]`).
+`tools/fish-audio-kit/` is a third-party guide written in Traditional Chinese, and its sample prompt asks for Traditional replies. Use it as a reference only, and convert any tags or samples to Simplified before production use.
+
 ## Pipeline
 
 ```

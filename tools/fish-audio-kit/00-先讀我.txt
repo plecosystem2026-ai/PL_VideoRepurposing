@@ -1,0 +1,32 @@
+讓 Claude 用你的聲音講話｜Fish Audio × Claude 設定包（威森整理）
+
+完整圖文教學：https://wilson-men.tw/fish-audio-claude-voice/
+Fish Audio 試用連結：https://fish.audio/?fpr=aqot0a
+（本包為 Fish Audio 合作內容；上面是威森的推廣連結，價格跟官網一樣）
+
+⏰ 限時優惠到 2026/11/30：付費方案首年 5 折、API 2 折。12/1 起恢復原價，以官網為準。
+免費版：每月 8,000 積分、單次 500 字、只能個人非商業使用。要拿去做廣告或接案請升級付費方案。
+
+五步：
+1. 用試用連結註冊 Fish Audio（Google 登入最快）
+2. Claude → 左邊「外掛程式」→「連接器」→「新增」→「新增自訂連接器」
+   名稱：Fish Audio
+   網址：https://api.fish.audio/mcp
+   按「繼續」→ 登入 Fish → 同意
+   新對話記得在輸入框左下「＋」→「外掛程式」把 Fish Audio 打開
+3. 用手機錄 15～30 秒你的聲音（照 03-錄音小抄 唸）
+4. 把 01-貼給Claude的指令.txt 整段貼給 Claude
+5. 告訴它你要講什麼，情緒標籤看 02-Drama3情緒標籤速查表.md
+
+這包裡有什麼：
+01-貼給Claude的指令.txt      整段貼給 Claude，它就變成你的配音助理
+02-Drama3情緒標籤速查表.md   低語、生氣、興奮……10 個最常用的寫法
+03-錄音小抄.txt               不知道錄什麼就唸這段
+04-範例稿-帶情緒標籤.txt      3 段可以直接改的範例
+
+Claude Code 使用者一行接好：
+claude mcp add --transport http fish-audio https://api.fish.audio/mcp
+（再打 /mcp 登入）
+
+卡住了：加威森的 LINE https://lin.ee/7bLXUJX 傳截圖
+想學更多：W-AI 實戰學院 https://www.skool.com/wai-school/about
