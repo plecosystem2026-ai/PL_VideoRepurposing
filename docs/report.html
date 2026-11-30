@@ -1,3 +1,7 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>PhoneLab RedNote Costing</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -47,7 +51,7 @@ tr.rec td{background:var(--brickt)}
 tr.rec td:first-child{box-shadow:inset 3px 0 0 var(--brick);padding-left:10px}
 tr.off td{color:var(--mute);text-decoration:line-through;text-decoration-color:var(--rule)}
 .tag{display:inline-block;font-size:12px;font-weight:700;padding:1px 7px;border-radius:3px;white-space:nowrap}
-.t-rec{background:var(--brick);color:#fff}
+.t-rec{background:var(--brick);color:light-dark(#fff,#1a0d09)}
 .t-alt{border:1px solid var(--rule);color:var(--mute)}
 .t-off{border:1px dashed var(--rule);color:var(--mute)}
 .flow{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch}
@@ -55,6 +59,7 @@ tr.off td{color:var(--mute);text-decoration:line-through;text-decoration-color:v
 .flow div b{font-size:15px}
 .flow div span{font-size:13px;color:var(--mute)}
 .flow .h{border:2px solid var(--brick)}
+.flow .skip{border-style:dashed;background:transparent}
 .note{border-left:3px solid var(--brick);padding:4px 0 4px 14px;max-width:80ch}
 ul.tight{margin:0;padding-left:1.1em;display:grid;gap:6px}
 .src{font-size:13px;color:var(--mute)}
@@ -83,6 +88,7 @@ ul.tight{margin:0;padding-left:1.1em;display:grid;gap:6px}
 <div class="panel">
 <div style="display:grid;gap:4px"><h2>Cost per 60-second reel, by approach</h2><p class="meta">All-in RM per reel: AI/tool cost plus reviewer time at RM 20/hr. Log scale, because the editor route is an order of magnitude dearer.</p></div>
 <div class="rng" id="rng"></div>
+<noscript><p class="meta">This chart needs JavaScript. The same figures are in the "Approaches compared" table below.</p></noscript>
 <div class="axis"><div></div><div class="ticks" id="ticks"></div><div></div></div>
 </div>
 </div>
@@ -102,23 +108,23 @@ ul.tight{margin:0;padding-left:1.1em;display:grid;gap:6px}
 <tr><td data-l="Layer">Logo, stickers, music, B-roll</td><td data-l="Original">—</td><td data-l="Rebuilt">Kept as is</td></tr>
 <tr><td data-l="Layer">Packaging</td><td data-l="Original">TikTok caption</td><td data-l="Rebuilt">3:4 cover, ≤20-character title, body, hashtags, AI-content label</td></tr>
 </tbody></table></div>
-<h2>How one reel is made: 10 automated steps, 3 human checks</h2>
+<h2>How one reel is made: 9 automated steps, 3 human checks, manual posting</h2>
 <div class="flow">
 <div><b>1 · Ingest</b><span>Clean master in, job ID, tracker row</span></div>
 <div><b>2 · Analyse</b><span>Shots, faces, text layers</span></div>
 <div><b>3 · Transcribe</b><span>Malay speech with timings (Whisper)</span></div>
 <div><b>4 · Localise</b><span>Simplified Chinese script, captions, post copy (Claude)</span></div>
 <div class="h"><b>G1 · Jason</b><span>Approve script</span></div>
-<div><b>5 · Voice</b><span>Presenter's Mandarin voice (Fish Audio)</span></div>
+<div><b>5 · Voice</b><span>Presenter's Mandarin voice over the original music (Fish Audio)</span></div>
 <div><b>6 · Lip-sync</b><span>Face shots only (kie.ai)</span></div>
-<div><b>7 · Re-caption</b><span>Chinese PhoneLab templates (Remotion)</span></div>
-<div><b>8 · Mix + render</b><span>Voice over original music, 1080×1920</span></div>
+<div class="skip"><b>7 · Clean plate</b><span>Skipped with a clean master; ProPainter if none</span></div>
+<div><b>8 · Re-caption + render</b><span>Chinese PhoneLab templates (Remotion), 1080×1920</span></div>
 <div><b>9 · Package</b><span>Cover, title, body, hashtags</span></div>
 <div class="h"><b>G2 · Jason</b><span>Final QA</span></div>
 <div class="h"><b>G3 · Directors</b><span>Weekly sign-off</span></div>
 <div><b>10 · Publish</b><span>Manual on RedNote</span></div>
 </div>
-<p class="meta">With the clean masters, no burned-in text needs erasing. ProPainter inpainting is used only for any reel without a master.</p>
+<p class="meta">Step numbers match the project's WORKFLOW.md. With the clean masters, no burned-in text needs erasing, so step 7 runs only for a reel without a master.</p>
 </div>
 </section>
 
@@ -140,7 +146,7 @@ ul.tight{margin:0;padding-left:1.1em;display:grid;gap:6px}
 <section class="band" style="padding-top:0">
 <div class="in">
 <h2>Provider prices per reel, stage by stage</h2>
-<p class="lede">US$ for one 60 s reel: about 36 s of frontal talking face and ~250 Chinese characters of speech. Recommended choice highlighted. HeyGen and ElevenLabs are struck out per your direction.</p>
+<p class="lede">US$ for one 60 s reel: about 36 s of frontal talking face and ~250 Chinese characters of speech. Recommended choice highlighted. HeyGen and ElevenLabs are struck out because they were ruled out at the planning stage.</p>
 <div class="grid2">
 <div class="scroll"><table class="stack">
 <thead><tr><th>Lip-sync (talking shots only)</th><th class="n">US$ / reel</th><th>Note</th></tr></thead>

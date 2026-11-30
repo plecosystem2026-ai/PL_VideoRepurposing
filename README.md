@@ -1,6 +1,6 @@
 # PhoneLab Video Repurposing: Malay TikTok → Malaysian-Mandarin RedNote
 
-> Project overview and single source of truth. Last updated: 2026-11-30.
+> Project overview and single source of truth. Last updated: 2026-12-01.
 > Status: **Planning. Awaiting Phase-0 decisions (see [Open decisions](#open-decisions)).**
 
 ## Canonical design doc
@@ -8,9 +8,16 @@
 **PhoneLab RedNote Repurposing Playbook** (24 Nov 2026, 9 chapters: overview, asset audit, strategy, workflow, automation, SOPs, tooling, costing, roadmap).
 Location: Google Drive → *Shared with me* → `02_PhoneLab / VidRepurposing / PhoneLab RedNote Repurposing Playbook.html`
 (folder `1ki0iY0xP_dl3LcwTriMW4QPobpehTdtl`, opens under the second Google account, `/u/1/`).
-The same folder holds `fish-audio-claude-kit-1118.zip` (not yet reviewed).
+The same folder holds `fish-audio-claude-kit-1118.zip`. It has been reviewed and saved in [tools/fish-audio-kit/](tools/fish-audio-kit/) as a reference (third-party, Traditional Chinese).
 
 This repo summarises the playbook, adds the verified source inventory, and tracks changes. If the two disagree, the playbook wins unless this README says otherwise.
+
+**Changed since the playbook (decided 2026-11-30):**
+- **Clean masters** (text-free) exist in the PhoneLab office, so the text-erasing step (S7) runs only for reels without one. Costs in [docs/COSTING.md](docs/COSTING.md) assume clean masters.
+- **Reviewer:** Jason checks the script (G1) and does final QA (G2). The **directors** sign off in weekly batches (G3) before anything is posted.
+- **Presenter = the client.** Voice and face consent come from the client in one signed form.
+- **Output language:** Simplified Chinese only.
+- **Dropped:** HeyGen and ElevenLabs.
 
 ## What this project is
 
@@ -31,7 +38,7 @@ PhoneLab has 2 years of short-form reels (Dec 2024 to Nov 2026). An external vid
 | Packaging | TikTok caption | RedNote 3:4 cover, ≤20-char title, body, hashtags, AI-content declaration |
 
 Note: on-screen text is **English while the speech is Malay**, so two sources get localized: ASR (audio) and OCR (on-screen text).
-The script is **localized, not translated**: Malaysian-Mandarin wording (e.g. 屏幕爆了, 充不到电, 来我们店看看咯), RM prices, model names in English. A Mandarin reviewer approves it.
+The script is **localized, not translated**: Malaysian-Mandarin wording (e.g. 屏幕爆了, 充不到电, 来我们店看看咯), RM prices, model names in English. Jason approves it.
 
 ## Source material
 
@@ -51,19 +58,21 @@ The script is **localized, not translated**: Malaysian-Mandarin wording (e.g. �
 
 ## Open decisions
 
-1. **Clean masters.** Can the video team supply text-free exports or CapCut/Premiere project files? This is the biggest cost lever, because it removes the text-erasing stage.
-2. **Voice and face consent.** Will the presenter sign? Can he record the Mandarin himself instead of cloning?
+1. **Clean masters.** Are the office files finished text-free edits or raw footage, and what is the total size? Raw footage would mean re-cutting, which changes the plan.
+2. **Consent.** Client signs the voice-and-face form. Would he rather record the Mandarin himself instead of cloning?
 3. **Default tier.** Standard (recommended) or Economy for the backlog?
-4. **People.** Who is the Mandarin reviewer (G1/G2), and who posts on RedNote?
-5. **Accounts.** Go-ahead to open kie.ai, Fish Audio (or MiniMax), fal.ai and Modal.
-6. **Outdated content.** Should old prices and promos be updated during localization?
+4. **Missing reels.** Find the 8 reels with a cover only, or skip them.
+5. **Accounts.** Go-ahead to open kie.ai, Fish Audio (paid), Modal and the Anthropic API, after a free 1-reel test.
+6. **Posting.** Who posts on RedNote?
+7. **Outdated content.** Should old prices and promos be updated during localization?
+8. **GitHub.** Log in to `gh` so the repo can be pushed.
 
-## Roadmap (from playbook)
+## Roadmap (playbook, with the directors' sign-off added)
 
 | Week | Phase | Exit |
 |---|---|---|
-| 0 | Prep: audit, clean masters, consent, accounts | Decisions answered |
+| 0 | Prep: move clean masters to Drive, client consent, accounts | Masters uploaded, decisions answered |
 | 1 | Bake-off: 3 reels × 3 tiers, blind rating | Engines + tier presets chosen on evidence |
 | 2 | Build: orchestrator, adapters, tracker, Chinese templates, glossary | Pipeline runs end-to-end |
-| 3 | Pilot: 10 reels, post 5 on RedNote | Go / no-go |
-| 4+ | Production: nightly batches of 20; live mode for new reels | Backlog cleared in ~2 weeks; posting 1–2/day |
+| 3 | Pilot: 10 reels → directors review → post 5 on RedNote | Go / no-go |
+| 4+ | Production: nightly batches of 20, weekly director batches; live mode for new reels | Backlog cleared in ~2 weeks; posting 1–2/day |
