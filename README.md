@@ -7,7 +7,8 @@
 ## Canonical design doc
 
 **PhoneLab RedNote Repurposing Playbook** (24 Nov 2026, 9 chapters: overview, asset audit, strategy, workflow, automation, SOPs, tooling, costing, roadmap).
-Location: Google Drive → *Shared with me* → `02_PhoneLab / VidRepurposing / PhoneLab RedNote Repurposing Playbook.html`
+**Location: [PLAYBOOK.html](PLAYBOOK.html) in this folder** (open it in a browser; images are embedded). Its editable source, with `{{IMG:…}}` image placeholders, is [docs/playbook.template.html](docs/playbook.template.html).
+Original shared copy: Google Drive → *Shared with me* → `02_PhoneLab / VidRepurposing / PhoneLab RedNote Repurposing Playbook.html`
 (folder `1ki0iY0xP_dl3LcwTriMW4QPobpehTdtl`, opens under the second Google account, `/u/1/`).
 The same folder holds `fish-audio-claude-kit-1118.zip`. It has been reviewed and saved in [tools/fish-audio-kit/](tools/fish-audio-kit/) as a reference (third-party, Traditional Chinese).
 
@@ -51,7 +52,9 @@ The script is **localized, not translated**: Malaysian-Mandarin wording (e.g. �
 
 | Doc | Contents |
 |---|---|
-| Playbook (Drive) | Full design: layer map, shot routing A–F, 12-stage pipeline, automation, SOPs, tooling, costing calculator, roadmap |
+| [PLAYBOOK.html](PLAYBOOK.html) | Full design: layer map, shot routing A–F, 12-stage pipeline, automation, SOPs, tooling, costing calculator, roadmap |
+| [docs/playbook.template.html](docs/playbook.template.html) | Playbook source with image placeholders |
+| [tools/text_swap_demo.py](tools/text_swap_demo.py) | Text-swap demo from the 24 Nov cloud session |
 | [docs/WORKFLOW.md](docs/WORKFLOW.md) | Pipeline summary + engine choices (kie.ai, Fish Audio, etc.) |
 | [docs/COSTING.md](docs/COSTING.md) | Tiered per-reel cost, batch cost, timeline |
 | [docs/INVENTORY.md](docs/INVENTORY.md) | Drive structure, missing files, naming quirks |
