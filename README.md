@@ -1,6 +1,7 @@
 # PhoneLab Video Repurposing: Malay TikTok → Malaysian-Mandarin RedNote
 
 > Project overview and single source of truth. Last updated: 2026-12-01.
+> Repo: https://github.com/plecosystem2026-ai/PL_VideoRepurposing
 > Status: **Planning. Awaiting Phase-0 decisions (see [Open decisions](#open-decisions)).**
 
 ## Canonical design doc
