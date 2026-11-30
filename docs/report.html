@@ -90,6 +90,40 @@ ul.tight{margin:0;padding-left:1.1em;display:grid;gap:6px}
 
 <section class="band" style="padding-top:0">
 <div class="in">
+<h2>What we are doing: same footage, new language layer</h2>
+<p class="lede">An external team made 194 PhoneLab reels (Dec 2024 to Nov 2026) for the Malay TikTok audience: Malay speech, English/Malay burned-in captions, title cards and stickers. We keep the footage, music and B-roll, rebuild the speech and all on-screen text in Malaysian Mandarin (Simplified Chinese), and package each reel as a RedNote post.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Layer</th><th>Original (Malay TikTok)</th><th>Rebuilt (Mandarin RedNote)</th></tr></thead>
+<tbody>
+<tr><td data-l="Layer">Speech</td><td data-l="Original">Bahasa Melayu</td><td data-l="Rebuilt">Malaysian Mandarin in the presenter's own voice (consented clone, or he records it)</td></tr>
+<tr><td data-l="Layer">Mouth</td><td data-l="Original">Matches Malay</td><td data-l="Rebuilt">Lip-synced on frontal talking shots only</td></tr>
+<tr><td data-l="Layer">Title card</td><td data-l="Original">English, black box with red bars</td><td data-l="Rebuilt">Same box, Simplified Chinese title</td></tr>
+<tr><td data-l="Layer">Question card + word-pop subtitles</td><td data-l="Original">English caps</td><td data-l="Rebuilt">Simplified Chinese, same animation and style</td></tr>
+<tr><td data-l="Layer">Logo, stickers, music, B-roll</td><td data-l="Original">—</td><td data-l="Rebuilt">Kept as is</td></tr>
+<tr><td data-l="Layer">Packaging</td><td data-l="Original">TikTok caption</td><td data-l="Rebuilt">3:4 cover, ≤20-character title, body, hashtags, AI-content label</td></tr>
+</tbody></table></div>
+<h2>How one reel is made: 10 automated steps, 3 human checks</h2>
+<div class="flow">
+<div><b>1 · Ingest</b><span>Clean master in, job ID, tracker row</span></div>
+<div><b>2 · Analyse</b><span>Shots, faces, text layers</span></div>
+<div><b>3 · Transcribe</b><span>Malay speech with timings (Whisper)</span></div>
+<div><b>4 · Localise</b><span>Simplified Chinese script, captions, post copy (Claude)</span></div>
+<div class="h"><b>G1 · Jason</b><span>Approve script</span></div>
+<div><b>5 · Voice</b><span>Presenter's Mandarin voice (Fish Audio)</span></div>
+<div><b>6 · Lip-sync</b><span>Face shots only (kie.ai)</span></div>
+<div><b>7 · Re-caption</b><span>Chinese PhoneLab templates (Remotion)</span></div>
+<div><b>8 · Mix + render</b><span>Voice over original music, 1080×1920</span></div>
+<div><b>9 · Package</b><span>Cover, title, body, hashtags</span></div>
+<div class="h"><b>G2 · Jason</b><span>Final QA</span></div>
+<div class="h"><b>G3 · Directors</b><span>Weekly sign-off</span></div>
+<div><b>10 · Publish</b><span>Manual on RedNote</span></div>
+</div>
+<p class="meta">With the clean masters, no burned-in text needs erasing. ProPainter inpainting is used only for any reel without a master.</p>
+</div>
+</section>
+
+<section class="band" style="padding-top:0">
+<div class="in">
 <h2>Approaches compared: only the modular pipeline rebuilds the PhoneLab look</h2>
 <div class="scroll"><table class="stack">
 <thead><tr><th>Approach</th><th class="n">RM / reel</th><th class="n">Staff min</th><th>Removes burned-in text</th><th>PhoneLab caption style</th><th>Presenter's voice</th><th>MY-Mandarin wording</th><th>Verdict</th></tr></thead>
@@ -206,6 +240,45 @@ ul.tight{margin:0;padding-left:1.1em;display:grid;gap:6px}
 <tr><td>3</td><td>Pilot 10 reels → directors review → post 5</td><td>Go / no-go</td></tr>
 <tr><td>4–5</td><td>Backlog in nightly batches of 20, weekly director batches</td><td>186 reels ready; 3–6 months of posts</td></tr>
 </tbody></table></div>
+</div>
+</section>
+
+<section class="band" style="padding-top:0">
+<div class="in">
+<h2>Tools, engines and Claude skills</h2>
+<div class="grid2">
+<div class="scroll"><table class="stack">
+<thead><tr><th>Third party</th><th>Role</th><th>Status</th></tr></thead>
+<tbody>
+<tr><td data-l="Service">kie.ai</td><td data-l="Role">Lip-sync (InfiniteTalk, Volcengine), pay-as-you-go</td><td data-l="Status">To open</td></tr>
+<tr><td data-l="Service">Fish Audio</td><td data-l="Role">Voice clone + Mandarin TTS</td><td data-l="Status">Connector added, sign-in pending</td></tr>
+<tr><td data-l="Service">Modal</td><td data-l="Role">Runs the pipeline and GPU steps</td><td data-l="Status">To open</td></tr>
+<tr><td data-l="Service">Anthropic API</td><td data-l="Role">Localisation and visual checks</td><td data-l="Status">To open</td></tr>
+<tr><td data-l="Service">Higgsfield</td><td data-l="Role">Manual hero pieces, bake-off comparison</td><td data-l="Status">Connected</td></tr>
+<tr><td data-l="Service">Google Drive</td><td data-l="Role">Source reels, masters, delivery</td><td data-l="Status">Read via browser</td></tr>
+<tr><td data-l="Service">GitHub</td><td data-l="Role">Project docs and pipeline code</td><td data-l="Status">CLI installed, login pending</td></tr>
+</tbody></table></div>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Open-source / Claude skill</th><th>Used for</th></tr></thead>
+<tbody>
+<tr><td data-l="Tool">Whisper, Demucs</td><td data-l="Use">Malay transcript, voice/music split</td></tr>
+<tr><td data-l="Tool">PaddleOCR, MediaPipe, PySceneDetect</td><td data-l="Use">Text layers, faces, shot cuts</td></tr>
+<tr><td data-l="Tool">ProPainter</td><td data-l="Use">Text removal when no master exists</td></tr>
+<tr><td data-l="Tool">Remotion + Noto Sans SC</td><td data-l="Use">Simplified Chinese captions, titles, covers</td></tr>
+<tr><td data-l="Tool">ecc:video-editing, ecc:remotion-video-creation</td><td data-l="Use">Building the edit and templates</td></tr>
+<tr><td data-l="Tool">ecc:fal-ai-media, ecc:videodb</td><td data-l="Use">Fallback models, library index</td></tr>
+<tr><td data-l="Tool">ecc:brand-voice, ecc:content-engine</td><td data-l="Use">Mandarin tone guide, RedNote copy</td></tr>
+</tbody></table></div>
+</div>
+<h2>Pending from Jason</h2>
+<ul class="tight">
+<li>Log in to GitHub so the repo can be pushed; sign in to Fish Audio in Claude Code.</li>
+<li>Clean masters: confirm finished text-free edits vs raw footage, and the total size.</li>
+<li>The 8 reels with no video: find them or skip them.</li>
+<li>Client consent form for voice and face, and whether he would rather record the Mandarin himself.</li>
+<li>Default tier: Standard (recommended) or Economy for the backlog.</li>
+<li>Go-ahead to open kie.ai, Fish Audio (paid), Modal and the Anthropic API, after a free 1-reel test.</li>
+</ul>
 </div>
 </section>
 
