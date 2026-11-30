@@ -1,0 +1,14 @@
+# Media stays on Google Drive, never in git
+Frames/
+*.mp4
+*.mov
+*.wav
+*.mp3
+*.jpg
+*.jpeg
+*.png
+work/
+output/
+# Secrets
+.env
+*.key
