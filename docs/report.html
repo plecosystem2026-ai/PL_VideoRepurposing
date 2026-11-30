@@ -1,0 +1,256 @@
+<title>PhoneLab RedNote Costing</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap">
+<style>
+/* VOICE work: a costing report for the reviewer and the directors
+   IDEA a planning office's ruled cost schedule: options side by side, verdict in the margin
+   PICTURE per-reel all-in cost of each approach as range bars on a log scale
+   COLOUR stone ground, black ink, brick accent for the recommendation, white panels
+   TYPE Schibsted Grotesk throughout
+   LAYOUT finding + key figures across the top, wide range chart beneath; ruled tables below */
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--panel:light-dark(#ffffff,#221f1c);--ink:light-dark(#141210,#f1ede7);--mute:light-dark(#5e5852,#a8a097);--rule:light-dark(#cfc9c1,#3a3530);--brick:light-dark(#c8371e,#ff6a4d);--brickt:light-dark(#f6ddd6,#3b1e17)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(24px,3.5vw,52px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1240px;margin:0 auto;display:grid;gap:22px}
+h1{font-size:clamp(30px,4.4vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0;font-weight:800;max-width:24ch}
+h2{font-size:clamp(22px,2.4vw,28px);line-height:1.15;letter-spacing:-.01em;margin:0;font-weight:700}
+p{margin:0}
+.lede{font-size:17px;max-width:68ch;color:var(--mute)}
+.meta{font-size:14px;color:var(--mute)}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13em),1fr));border-top:3px solid var(--ink)}
+.figs>div{padding:14px 16px 14px 0;border-bottom:1px solid var(--rule)}
+.figs b{display:block;font-size:clamp(26px,3vw,36px);line-height:1.05;letter-spacing:-.02em;white-space:nowrap}
+.figs span{font-size:14px;color:var(--mute)}
+.figs .acc b{color:var(--brick)}
+.panel{background:var(--panel);border:1px solid var(--rule);border-radius:6px;padding:clamp(16px,2vw,24px);display:grid;gap:14px}
+.rng{display:grid;gap:10px}
+.rr,.axis{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) 8.5em;gap:12px;align-items:center}
+.rr .nm{font-size:15px;font-weight:600;line-height:1.25}
+.rr .nm small{display:block;font-weight:400;color:var(--mute);font-size:13px}
+.trk{position:relative;height:26px;border-left:1px solid var(--rule)}
+.trk .bar{position:absolute;top:5px;height:16px;border-radius:3px;background:var(--ink);opacity:.8}
+.rr.rec .bar{background:var(--brick);opacity:1}
+.rr .v{font-size:15px;font-weight:700;text-align:right;white-space:nowrap}
+.rr.rec .v{color:var(--brick)}
+.axis .ticks{position:relative;height:20px;border-top:1px solid var(--rule);font-size:13px;color:var(--mute)}
+.axis .ticks span{position:absolute;top:3px;transform:translateX(-50%);white-space:nowrap}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:18px}
+.scroll{overflow-x:auto;border-top:3px solid var(--ink)}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{text-align:left;padding:9px 10px 9px 0;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+tr.rec td{background:var(--brickt)}
+tr.rec td:first-child{box-shadow:inset 3px 0 0 var(--brick);padding-left:10px}
+tr.off td{color:var(--mute);text-decoration:line-through;text-decoration-color:var(--rule)}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:1px 7px;border-radius:3px;white-space:nowrap}
+.t-rec{background:var(--brick);color:#fff}
+.t-alt{border:1px solid var(--rule);color:var(--mute)}
+.t-off{border:1px dashed var(--rule);color:var(--mute)}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch}
+.flow div{flex:1 1 9em;border:1px solid var(--rule);background:var(--panel);border-radius:6px;padding:10px 12px;display:grid;gap:2px;align-content:start}
+.flow div b{font-size:15px}
+.flow div span{font-size:13px;color:var(--mute)}
+.flow .h{border:2px solid var(--brick)}
+.note{border-left:3px solid var(--brick);padding:4px 0 4px 14px;max-width:80ch}
+ul.tight{margin:0;padding-left:1.1em;display:grid;gap:6px}
+.src{font-size:13px;color:var(--mute)}
+.src a{color:inherit}
+@media(max-width:700px){.rr,.axis{grid-template-columns:minmax(0,1fr) 6.5em}.rr .nm{grid-column:1/-1}.axis>div:first-child{display:none}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:7px 6px 7px 0}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--rule)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:2px 0}.stack td::before{content:attr(data-l);color:var(--mute);font-size:12px}tr.rec td:first-child{box-shadow:none;padding-left:0}}
+</style>
+
+<section class="band" style="padding-bottom:12px">
+<div class="in">
+<p class="meta">PhoneLab × Xiaohongshu (RedNote) · Malay TikTok reels → Malaysian Mandarin (Simplified Chinese) · Costing report · 30 Nov 2026 · for Jason (reviewer) and the PhoneLab directors</p>
+<h1>The Standard pipeline delivers a reel for about RM 9–12, roughly 20× cheaper than an editor</h1>
+<p class="lede">Clearing all 186 reels costs about RM 0.9–1.6k in cash plus ~62 hours of review time, over 5–6 weeks. The clean masters in the PhoneLab office remove the riskiest step (erasing burned-in text) and cut the cost further.</p>
+<div class="figs">
+<div class="acc"><b>RM 9–12</b><span>per reel, all-in, Standard tier</span></div>
+<div><b>RM 3–5</b><span>AI cost per reel (with clean masters)</span></div>
+<div><b>RM 0.9–1.6k</b><span>cash to clear 186 reels</span></div>
+<div><b>~20 min</b><span>reviewer + posting time per reel</span></div>
+<div><b>5–6 wks</b><span>bake-off to backlog cleared</span></div>
+</div>
+</div>
+</section>
+
+<section class="band" style="padding-top:8px">
+<div class="in">
+<div class="panel">
+<div style="display:grid;gap:4px"><h2>Cost per 60-second reel, by approach</h2><p class="meta">All-in RM per reel: AI/tool cost plus reviewer time at RM 20/hr. Log scale, because the editor route is an order of magnitude dearer.</p></div>
+<div class="rng" id="rng"></div>
+<div class="axis"><div></div><div class="ticks" id="ticks"></div><div></div></div>
+</div>
+</div>
+</section>
+
+<section class="band" style="padding-top:0">
+<div class="in">
+<h2>Approaches compared: only the modular pipeline rebuilds the PhoneLab look</h2>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Approach</th><th class="n">RM / reel</th><th class="n">Staff min</th><th>Removes burned-in text</th><th>PhoneLab caption style</th><th>Presenter's voice</th><th>MY-Mandarin wording</th><th>Verdict</th></tr></thead>
+<tbody>
+<tr><td data-l="Approach">Freelance editor + translator</td><td class="n" data-l="RM / reel">120–300</td><td class="n" data-l="Staff min">120–240</td><td data-l="Text">Yes, manual</td><td data-l="Style">Yes</td><td data-l="Voice">No, voice talent</td><td data-l="Wording">Depends</td><td data-l="Verdict"><span class="tag t-off">Too slow</span></td></tr>
+<tr><td data-l="Approach">All-in dubbing app (HeyGen-type)</td><td class="n" data-l="RM / reel">10–55 + plan</td><td class="n" data-l="Staff min">20–40</td><td data-l="Text">No</td><td data-l="Style">Generic subs</td><td data-l="Voice">Yes</td><td data-l="Wording">Low control</td><td data-l="Verdict"><span class="tag t-off">Dropped</span></td></tr>
+<tr><td data-l="Approach">Pipeline · Economy (no lip-sync)</td><td class="n" data-l="RM / reel">6–7</td><td class="n" data-l="Staff min">~17</td><td data-l="Text">Clean masters</td><td data-l="Style">Yes, templates</td><td data-l="Voice">Yes</td><td data-l="Wording">High</td><td data-l="Verdict"><span class="tag t-alt">B-roll reels</span></td></tr>
+<tr class="rec"><td data-l="Approach"><b>Pipeline · Standard</b></td><td class="n" data-l="RM / reel"><b>9–12</b></td><td class="n" data-l="Staff min">~20</td><td data-l="Text">Clean masters</td><td data-l="Style">Yes, templates</td><td data-l="Voice">Yes</td><td data-l="Wording">High</td><td data-l="Verdict"><span class="tag t-rec">Default</span></td></tr>
+<tr><td data-l="Approach">Pipeline · Premium</td><td class="n" data-l="RM / reel">25–40</td><td class="n" data-l="Staff min">~28</td><td data-l="Text">Clean + touch-up</td><td data-l="Style">Yes, templates</td><td data-l="Voice">Yes</td><td data-l="Wording">High</td><td data-l="Verdict"><span class="tag t-alt">Campaign reels</span></td></tr>
+</tbody></table></div>
+</div>
+</section>
+
+<section class="band" style="padding-top:0">
+<div class="in">
+<h2>Provider prices per reel, stage by stage</h2>
+<p class="lede">US$ for one 60 s reel: about 36 s of frontal talking face and ~250 Chinese characters of speech. Recommended choice highlighted. HeyGen and ElevenLabs are struck out per your direction.</p>
+<div class="grid2">
+<div class="scroll"><table class="stack">
+<thead><tr><th>Lip-sync (talking shots only)</th><th class="n">US$ / reel</th><th>Note</th></tr></thead>
+<tbody>
+<tr class="rec"><td data-l="Engine"><b>kie.ai InfiniteTalk 480p, face crop</b></td><td class="n" data-l="US$">0.55–0.90</td><td data-l="Note">$0.015/s; blended into the 1080p frame</td></tr>
+<tr><td data-l="Engine">LatentSync / MuseTalk (fal, self-host)</td><td class="n" data-l="US$">0.20–0.60</td><td data-l="Note">Cheapest, lower quality</td></tr>
+<tr><td data-l="Engine">Kling lip-sync (kie / fal)</td><td class="n" data-l="US$">0.50–1.50</td><td data-l="Note">Per 5 s block</td></tr>
+<tr><td data-l="Engine">kie.ai Volcengine video-to-video</td><td class="n" data-l="US$">1.30–1.90</td><td data-l="Note">$0.04/s full frame, built for dubbing</td></tr>
+<tr><td data-l="Engine">kie.ai InfiniteTalk 720p</td><td class="n" data-l="US$">2.20–3.60</td><td data-l="Note">Premium tier, per-shot fallback</td></tr>
+<tr><td data-l="Engine">sync.so lipsync-2-pro</td><td class="n" data-l="US$">2.40–3.90</td><td data-l="Note">Quality reference</td></tr>
+<tr><td data-l="Engine">Higgsfield Speak 2.0 (720p)</td><td class="n" data-l="US$">~5 + plan</td><td data-l="Note">UI only, monthly credits</td></tr>
+<tr class="off"><td data-l="Engine">HeyGen video translate</td><td class="n" data-l="US$">2–6</td><td data-l="Note">Dropped</td></tr>
+</tbody></table></div>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Mandarin voice</th><th class="n">US$ / reel</th><th>Note</th></tr></thead>
+<tbody>
+<tr class="rec"><td data-l="Engine"><b>Fish Audio S2.1 Pro, cloned</b></td><td class="n" data-l="US$">0.01–0.03</td><td data-l="Note">$15 / 1M bytes; topped a Mandarin benchmark</td></tr>
+<tr><td data-l="Engine">Presenter records it himself</td><td class="n" data-l="US$">0</td><td data-l="Note">Most authentic, ~10 min of client time</td></tr>
+<tr><td data-l="Engine">Fish Audio Drama 3 (emotion tags)</td><td class="n" data-l="US$">0.04–0.11</td><td data-l="Note">For hooks and expressive lines</td></tr>
+<tr><td data-l="Engine">MiniMax Speech 2.8</td><td class="n" data-l="US$">0.05–0.08</td><td data-l="Note">+ ~$1.50 once per clone</td></tr>
+<tr><td data-l="Engine">IndexTTS-2 / CosyVoice (SiliconFlow)</td><td class="n" data-l="US$">&lt;0.02</td><td data-l="Note">Open models, Economy tier</td></tr>
+<tr class="off"><td data-l="Engine">ElevenLabs</td><td class="n" data-l="US$">0.10–0.30</td><td data-l="Note">Dropped</td></tr>
+</tbody></table></div>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Text removal</th><th class="n">US$ / reel</th><th>Note</th></tr></thead>
+<tbody>
+<tr class="rec"><td data-l="Engine"><b>Clean masters (in PhoneLab office)</b></td><td class="n" data-l="US$">0</td><td data-l="Note">Step disappears; no smudge risk</td></tr>
+<tr><td data-l="Engine">ProPainter on cloud GPU</td><td class="n" data-l="US$">0.10–0.40</td><td data-l="Note">Only if a master is missing</td></tr>
+<tr><td data-l="Engine">Aggregator video-erase model</td><td class="n" data-l="US$">0.50–2.00</td><td data-l="Note">Hard shots only</td></tr>
+</tbody></table></div>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Everything else</th><th class="n">US$ / reel</th><th>Note</th></tr></thead>
+<tbody>
+<tr class="rec"><td data-l="Stage"><b>Malay ASR: Whisper large-v3</b></td><td class="n" data-l="US$">0.002</td><td data-l="Note">Self-hosted</td></tr>
+<tr class="rec"><td data-l="Stage"><b>Localisation: Claude Sonnet 5.5</b></td><td class="n" data-l="US$">0.03</td><td data-l="Note">Simplified Chinese, cached glossary</td></tr>
+<tr class="rec"><td data-l="Stage"><b>Analysis + caption render</b></td><td class="n" data-l="US$">0.03–0.10</td><td data-l="Note">OCR, faces, Remotion</td></tr>
+<tr><td data-l="Stage">Localisation: Claude Opus 5.5</td><td class="n" data-l="US$">0.08</td><td data-l="Note">Premium tier</td></tr>
+</tbody></table></div>
+</div>
+</div>
+</section>
+
+<section class="band" style="padding-top:0">
+<div class="in">
+<h2>Per reel and for the 186-reel backlog</h2>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Tier</th><th class="n">AI RM / reel</th><th class="n">Machine</th><th class="n">Staff / reel</th><th class="n">All-in RM / reel</th><th class="n">AI RM × 186</th><th class="n">Staff hrs × 186</th></tr></thead>
+<tbody>
+<tr><td data-l="Tier">Economy</td><td class="n" data-l="AI / reel">0.3–1</td><td class="n" data-l="Machine">8–12 min</td><td class="n" data-l="Staff">~17 min</td><td class="n" data-l="All-in">6–7</td><td class="n" data-l="AI × 186">60–190</td><td class="n" data-l="Staff hrs">~53</td></tr>
+<tr class="rec"><td data-l="Tier"><b>Standard</b></td><td class="n" data-l="AI / reel">3–5</td><td class="n" data-l="Machine">12–20 min</td><td class="n" data-l="Staff">~20 min</td><td class="n" data-l="All-in"><b>9–12</b></td><td class="n" data-l="AI × 186">560–930</td><td class="n" data-l="Staff hrs">~62</td></tr>
+<tr><td data-l="Tier">Premium</td><td class="n" data-l="AI / reel">15–31</td><td class="n" data-l="Machine">15–30 min</td><td class="n" data-l="Staff">~28 min</td><td class="n" data-l="All-in">25–40</td><td class="n" data-l="AI × 186">2,800–5,800</td><td class="n" data-l="Staff hrs">~87</td></tr>
+</tbody></table></div>
+<p class="meta">Staff per reel = Jason's script check (5–8 min) + final QA (5–10 min) + posting (~3 min). Directors' sign-off (~2–3 min per reel, reviewed in weekly batches) is shown in the time plan but not costed. Without clean masters, add RM 0.5–2 per reel.</p>
+<div class="grid2">
+<div class="scroll"><table>
+<thead><tr><th>One-time setup</th><th class="n">Effort</th><th class="n">Cash</th></tr></thead>
+<tbody>
+<tr><td>Orchestrator, adapters, tracker sheet</td><td class="n">3–4 days</td><td class="n">—</td></tr>
+<tr><td>Simplified Chinese caption, title and cover templates</td><td class="n">2 days</td><td class="n">—</td></tr>
+<tr><td>Glossary + Malaysian-Mandarin style guide</td><td class="n">1 day</td><td class="n">—</td></tr>
+<tr><td>Voice clone + client consent + test reads</td><td class="n">0.5 day</td><td class="n">—</td></tr>
+<tr><td>Bake-off: 3 reels × 3 tiers</td><td class="n">1 day</td><td class="n">~RM 130</td></tr>
+<tr><td>Pilot: 10 reels + tuning</td><td class="n">2 days</td><td class="n">~RM 70</td></tr>
+</tbody></table></div>
+<div class="scroll"><table>
+<thead><tr><th>Running cost</th><th class="n">US$ / month</th><th>Needed</th></tr></thead>
+<tbody>
+<tr><td>Modal (orchestrator + GPU)</td><td class="n">0–40</td><td>Yes</td></tr>
+<tr><td>kie.ai credits</td><td class="n">pay as you go</td><td>Yes</td></tr>
+<tr><td>Anthropic API</td><td class="n">pay as you go</td><td>Yes</td></tr>
+<tr><td>Fish Audio paid plan (commercial use)</td><td class="n">~11–15</td><td>Yes</td></tr>
+<tr><td>Google Drive storage for masters</td><td class="n">depends</td><td>Check quota</td></tr>
+<tr><td>Higgsfield / sync.so</td><td class="n">optional</td><td>Hero pieces only</td></tr>
+</tbody></table></div>
+</div>
+<p class="note"><b>Backlog total, Standard:</b> AI RM 560–930 + setup and ~2 months of running costs RM 300–700 = <b>≈ RM 0.9–1.6k cash</b>. New reels after that (~8 a month) cost about RM 75–100 a month all-in.</p>
+</div>
+</section>
+
+<section class="band" style="padding-top:0">
+<div class="in">
+<h2>Approval path: Jason checks twice, directors sign off before anything goes live</h2>
+<div class="flow">
+<div><b>Pipeline drafts</b><span>Malay → Simplified Chinese script, captions, RedNote copy</span></div>
+<div class="h"><b>G1 · Jason</b><span>Script check, 5–8 min</span></div>
+<div><b>Pipeline renders</b><span>Voice, lip-sync, Chinese captions, cover</span></div>
+<div class="h"><b>G2 · Jason</b><span>Final QA, 5–10 min</span></div>
+<div class="h"><b>G3 · Directors</b><span>Weekly batch sign-off</span></div>
+<div><b>Publish</b><span>Manual on RedNote, 1–2 a day, AI label on</span></div>
+</div>
+<div class="scroll"><table>
+<thead><tr><th>Week</th><th>Phase</th><th>Exit</th></tr></thead>
+<tbody>
+<tr><td>0</td><td>Prep: move clean masters to Drive, client consent, accounts</td><td>Masters uploaded, accounts open</td></tr>
+<tr><td>1</td><td>Bake-off: 3 reels × 3 tiers, blind rating</td><td>Engines chosen on evidence</td></tr>
+<tr><td>2</td><td>Build pipeline + templates + glossary</td><td>End-to-end run works</td></tr>
+<tr><td>3</td><td>Pilot 10 reels → directors review → post 5</td><td>Go / no-go</td></tr>
+<tr><td>4–5</td><td>Backlog in nightly batches of 20, weekly director batches</td><td>186 reels ready; 3–6 months of posts</td></tr>
+</tbody></table></div>
+</div>
+</section>
+
+<section class="band" style="padding-top:0">
+<div class="in grid2" style="align-items:start">
+<div style="display:grid;gap:10px">
+<h2>Moving the clean masters out of the office</h2>
+<ul class="tight">
+<li><b>Recommended:</b> on the office PC, convert each master to a high-bitrate copy (H.264/HEVC 1080×1920 at ~20–30 Mbps). That's about 5–10× smaller and still well above the pipeline's 8 Mbps floor. Then upload overnight with Google Drive for desktop.</li>
+<li><b>Fastest for very large sets:</b> copy to an external SSD and bring it here. We upload or process locally.</li>
+<li><b>Upload time at 100 Mbps:</b> about 40 GB per hour, so 500 GB is about 12 hours, or one long night.</li>
+<li><b>Check first:</b> are these finished edits without text, or raw footage? Raw footage means re-cutting, which changes the plan.</li>
+</ul>
+</div>
+<div style="display:grid;gap:10px">
+<h2>Status at 30 Nov</h2>
+<ul class="tight">
+<li><b>Source:</b> 194 reels on Drive, 186 with video. 8 have a cover only (Dec 2024–Feb 2025).</li>
+<li><b>Output language:</b> Simplified Chinese for scripts, subtitles, stickers, covers and RedNote copy.</li>
+<li><b>Presenter = the client:</b> consent for voice and face comes from the client in one signed form.</li>
+<li><b>Reviewer:</b> Jason (G1 + G2). Directors sign off before release (G3).</li>
+<li><b>Fish Audio:</b> the kit is saved and the connector is registered in Claude Code; it needs a one-time sign-in.</li>
+<li><b>Dropped:</b> HeyGen, ElevenLabs. Higgsfield is only for manual hero pieces. promptedit.com is a template hub, not an engine.</li>
+</ul>
+</div>
+</div>
+</section>
+
+<section class="band" style="padding-top:0">
+<div class="in">
+<p class="src">Assumptions: US$1 = RM 4.4; staff RM 20/hr; 60 s reel, 60% face-on. List prices as of Nov 2026, and several sources disagree. The Week-1 bake-off replaces every estimate with measured cost. Sources: <a href="https://kie.ai/infinitalk">kie.ai InfiniteTalk</a> · <a href="https://kie.ai/volcengine-video-to-video-lip-sync">kie.ai Volcengine</a> · <a href="https://kie.ai/pricing">kie.ai pricing</a> · <a href="https://sync.so/docs/product/billing">sync.so billing</a> · <a href="https://adtestbench.com/guides/higgsfield-lipsync/">Higgsfield lip-sync guide</a> · <a href="https://www.bitdoze.com/fish-audio-review/">Fish Audio review</a> · <a href="https://voiceping.net/en/blog/research-mandarin-tts-numeric-fidelity/">Mandarin TTS benchmark</a> · <a href="https://www.chineseaitools.com/en/products/minimax-audio">MiniMax pricing</a> · <a href="https://www.siliconflow.com/articles/best-open-source-models-for-voice-cloning">SiliconFlow</a> · PhoneLab RedNote Repurposing Playbook (24 Nov 2026).</p>
+</div>
+</section>
+
+<script>
+{
+const rows=[
+ {n:"Freelance editor + translator",s:"2–4 h of editing per reel",lo:120,hi:300},
+ {n:"All-in dubbing app",s:"no text removal; plus monthly plan",lo:10,hi:55},
+ {n:"Pipeline · Premium",s:"720p / sync.so lip-sync",lo:25,hi:40},
+ {n:"Pipeline · Standard",s:"recommended default",lo:9,hi:12,rec:true},
+ {n:"Pipeline · Economy",s:"no lip-sync",lo:6,hi:7}
+];
+const MIN=4,MAX=400,L=v=>Math.log(v/MIN)/Math.log(MAX/MIN)*100;
+document.getElementById('rng').innerHTML=rows.map(r=>`<div class="rr${r.rec?' rec':''}"><div class="nm">${r.n}<small>${r.s}</small></div><div class="trk"><div class="bar" style="left:${L(r.lo).toFixed(2)}%;width:${Math.max(1.2,L(r.hi)-L(r.lo)).toFixed(2)}%"></div></div><div class="v">RM ${r.lo}–${r.hi}</div></div>`).join('');
+document.getElementById('ticks').innerHTML=[5,10,20,50,100,200,400].map(t=>`<span style="left:${L(t).toFixed(2)}%">RM ${t}</span>`).join('');
+}
+</script>

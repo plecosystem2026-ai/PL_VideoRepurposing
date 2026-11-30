@@ -47,6 +47,7 @@ The script is **localized, not translated**: Malaysian-Mandarin wording (e.g. å±
 | [docs/WORKFLOW.md](docs/WORKFLOW.md) | Pipeline summary + engine choices (kie.ai, Fish Audio, etc.) |
 | [docs/COSTING.md](docs/COSTING.md) | Tiered per-reel cost, batch cost, timeline |
 | [docs/INVENTORY.md](docs/INVENTORY.md) | Drive structure, missing files, naming quirks |
+| [docs/report.html](docs/report.html) | Costing comparison report (published privately: https://claude.ai/artifact/TH6Mn3DPE3Q5EHhhoXKr6M) |
 
 ## Open decisions
 
